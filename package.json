@@ -1,0 +1,90 @@
+{
+  "name": "flerix-client",
+  "productName": "FLERIX CLIENT",
+  "version": "1.1.7",
+  "private": true,
+  "description": "FLERIX CLIENT - a premium Minecraft: Java Edition launcher and PvP client for Windows.",
+  "author": "FLERIX",
+  "license": "UNLICENSED",
+  "type": "module",
+  "main": "dist-electron/main.cjs",
+  "scripts": {
+    "dev": "vite",
+    "build": "npm run typecheck && vite build && node electron/build.mjs",
+    "build:web": "vite build",
+    "preview": "vite preview --host 0.0.0.0 --port 3000",
+    "build:electron": "node electron/build.mjs",
+    "dev:desktop": "node electron/dev.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.electron.json --noEmit",
+    "dist": "npm run build && electron-builder --win nsis --x64",
+    "build:installer": "node scripts/build-installer.mjs",
+    "make:icon": "node scripts/make-icon.mjs"
+  },
+  "build": {
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "Xiterog",
+        "repo": "flerix-client",
+        "releaseType": "release"
+      }
+    ],
+    "appId": "com.flerix.client",
+    "productName": "FLERIX CLIENT",
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "dist/**/*",
+      "dist-electron/**/*",
+      "package.json",
+      "resources/**/*"
+    ],
+    "extraResources": [
+      {
+        "from": "resources/mods",
+        "to": "mods"
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "FLERIX-CLIENT-${version}-${arch}.${ext}",
+      "icon": "build/icon.ico",
+      "signAndEditExecutable": false
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "shortcutName": "FLERIX CLIENT"
+    }
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11",
+    "lucide-react": "^1.87.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router-dom": "^7.18.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "electron": "^45.6.1",
+    "electron-builder": "^26.18.0",
+    "esbuild": "^0.28.2",
+    "resedit": "^1.7.2",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1"
+  }
+}

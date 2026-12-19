@@ -1,0 +1,466 @@
+/* ============================================================
+   FLX CLIENT — motion layer
+   Subtle ambient, entrance and hover animations for the launcher.
+   Loaded last so it builds on top of the base styles.
+   ============================================================ */
+
+/* ---------- ambient backdrop ---------- */
+
+.ambience::before {
+  animation: ambientDrift 26s var(--ease-in-out) infinite alternate;
+  will-change: transform;
+}
+
+@keyframes ambientDrift {
+  0% {
+    transform: translate3d(-1.5%, -1%, 0) scale(1);
+    opacity: 0.85;
+  }
+  50% {
+    transform: translate3d(1%, 1.5%, 0) scale(1.06);
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(2%, -1.5%, 0) scale(1.03);
+    opacity: 0.9;
+  }
+}
+
+/* ---------- sidebar ---------- */
+
+.logo-mark {
+  transition: transform 0.35s var(--ease), box-shadow 0.35s var(--ease);
+}
+.logo-mark:hover {
+  transform: translateY(-1px) rotate(-2deg);
+}
+.logo-mark-img {
+  transition: transform 0.5s var(--ease-out), filter 0.35s;
+  animation: logoGlow 4.8s var(--ease-in-out) infinite;
+}
+.logo-mark:hover .logo-mark-img {
+  transform: scale(1.07);
+}
+
+@keyframes logoGlow {
+  0%,
+  100% {
+    filter: brightness(1.35) contrast(1.05) drop-shadow(0 0 0 rgba(255, 255, 255, 0));
+  }
+  50% {
+    filter: brightness(1.45) contrast(1.05) drop-shadow(0 0 9px rgba(255, 255, 255, 0.28));
+  }
+}
+
+html[data-theme='dark'] .logo-word strong {
+  background-image: linear-gradient(
+    100deg,
+    #ffffff 0%,
+    #c3c9d2 22%,
+    #8f97a3 40%,
+    #ffffff 54%,
+    #c3c9d2 78%,
+    #ffffff 100%
+  );
+  background-size: 240% 100%;
+  animation: logoSheen 7s linear infinite;
+}
+
+@keyframes logoSheen {
+  0% {
+    background-position: 130% 0;
+  }
+  100% {
+    background-position: -110% 0;
+  }
+}
+
+html[data-theme='dark'] .nav-item.active {
+  animation: navActiveIn 0.34s var(--ease-out) backwards;
+}
+@keyframes navActiveIn {
+  from {
+    opacity: 0;
+    transform: translateX(-7px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+html[data-theme='dark'] .nav-item.active .nav-icon-wrap {
+  animation: navIconGlow 3.4s var(--ease-in-out) infinite;
+}
+@keyframes navIconGlow {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(255, 255, 255, 0);
+  }
+  50% {
+    box-shadow: 0 0 12px -2px rgba(255, 255, 255, 0.35);
+  }
+}
+
+html[data-theme='dark'] .nav-badge {
+  transition: transform 0.2s var(--ease), background 0.2s;
+}
+html[data-theme='dark'] .nav-item:hover .nav-badge {
+  transform: scale(1.08);
+}
+
+html[data-theme='dark'] .side-online .dot {
+  animation: onlinePulse 2.2s ease-out infinite;
+}
+@keyframes onlinePulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(127, 227, 155, 0.42), 0 0 0 3px rgba(127, 227, 155, 0.14);
+  }
+  70% {
+    box-shadow: 0 0 0 6px rgba(127, 227, 155, 0), 0 0 0 3px rgba(127, 227, 155, 0.14);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(127, 227, 155, 0), 0 0 0 3px rgba(127, 227, 155, 0.14);
+  }
+}
+
+.account-chip .chev {
+  transition: transform 0.22s var(--ease), color 0.2s;
+}
+.account-chip:hover .chev {
+  transform: translateX(3px);
+  color: var(--text);
+}
+
+/* ---------- home hero ---------- */
+
+.home-hero-art img {
+  animation: heroDrift 20s var(--ease-in-out) infinite alternate;
+  will-change: transform;
+}
+@keyframes heroDrift {
+  0% {
+    transform: scale(1.01) translate3d(0, 0, 0);
+  }
+  100% {
+    transform: scale(1.08) translate3d(-1.5%, -1.2%, 0);
+  }
+}
+
+.home-hero::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 46%;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(
+    105deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.075) 50%,
+    transparent 80%
+  );
+  transform: translateX(-140%) skewX(-12deg);
+  animation: heroSweep 8.5s var(--ease-in-out) 1.2s infinite;
+}
+@keyframes heroSweep {
+  0% {
+    transform: translateX(-140%) skewX(-12deg);
+  }
+  38%,
+  100% {
+    transform: translateX(330%) skewX(-12deg);
+  }
+}
+
+.home-hero-badge {
+  animation: badgeGlow 4.2s var(--ease-in-out) infinite;
+}
+@keyframes badgeGlow {
+  0%,
+  100% {
+    border-color: rgba(255, 255, 255, 0.16);
+    box-shadow: 0 0 0 0 rgba(255, 255, 255, 0);
+  }
+  50% {
+    border-color: rgba(255, 255, 255, 0.32);
+    box-shadow: 0 0 18px -6px rgba(255, 255, 255, 0.28);
+  }
+}
+
+.home-hero h1 {
+  animation: heroTitleIn 0.75s var(--ease-out) backwards;
+}
+@keyframes heroTitleIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+    letter-spacing: 0.01em;
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    letter-spacing: -0.035em;
+  }
+}
+
+.home-hero-copy {
+  animation: riseIn 0.7s var(--ease-out) 0.12s backwards;
+}
+.home-hero-row {
+  animation: riseIn 0.7s var(--ease-out) 0.2s backwards;
+}
+
+.home-launch {
+  position: relative;
+  overflow: hidden;
+}
+.home-launch:not(:disabled) {
+  animation: launchPulse 3s var(--ease-in-out) infinite;
+}
+.home-launch::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -60%;
+  width: 45%;
+  pointer-events: none;
+  background: linear-gradient(105deg, transparent, rgba(255, 255, 255, 0.9), transparent);
+  transform: skewX(-20deg);
+  animation: launchSheen 4.6s ease-in-out 0.8s infinite;
+}
+@keyframes launchPulse {
+  0%,
+  100% {
+    filter: brightness(1);
+  }
+  50% {
+    filter: brightness(1.06);
+  }
+}
+@keyframes launchSheen {
+  0% {
+    left: -60%;
+  }
+  45%,
+  100% {
+    left: 125%;
+  }
+}
+
+/* ---------- entrances (staggered, hover-safe) ---------- */
+
+.home-content {
+  animation: riseIn 0.6s var(--ease-out) 0.08s backwards;
+}
+.home-news-strip {
+  animation: riseIn 0.6s var(--ease-out) 0.16s backwards;
+}
+.home-bottom > .home-panel {
+  animation: riseIn 0.6s var(--ease-out) backwards;
+}
+.home-bottom > .home-panel:nth-child(1) {
+  animation-delay: 0.2s;
+}
+.home-bottom > .home-panel:nth-child(2) {
+  animation-delay: 0.27s;
+}
+
+.home-cards .home-card {
+  animation: riseIn 0.55s var(--ease-out) backwards;
+}
+.home-cards .home-card:nth-child(1) {
+  animation-delay: 0.12s;
+}
+.home-cards .home-card:nth-child(2) {
+  animation-delay: 0.18s;
+}
+.home-cards .home-card:nth-child(3) {
+  animation-delay: 0.24s;
+}
+.home-cards .home-card:nth-child(4) {
+  animation-delay: 0.3s;
+}
+
+.home-news-items .home-news-item {
+  animation: riseIn 0.55s var(--ease-out) backwards;
+}
+.home-news-items .home-news-item:nth-child(1) {
+  animation-delay: 0.2s;
+}
+.home-news-items .home-news-item:nth-child(2) {
+  animation-delay: 0.26s;
+}
+.home-news-items .home-news-item:nth-child(3) {
+  animation-delay: 0.32s;
+}
+
+/* ---------- home cards + tabs ---------- */
+
+.home-tab {
+  transition: color 0.18s;
+}
+.home-tab::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  border-radius: 2px;
+  background: #ffffff;
+  transform: scaleX(0);
+  transform-origin: left center;
+  opacity: 0;
+  transition: transform 0.28s var(--ease-out), opacity 0.2s;
+}
+.home-tab:hover::after {
+  transform: scaleX(0.55);
+  opacity: 0.35;
+}
+.home-tab.on::after {
+  transform: scaleX(1);
+  opacity: 1;
+}
+html[data-theme='dark'] .home-tab.on::after {
+  animation: none;
+}
+.home-tab-count {
+  transition: background 0.22s, color 0.22s, transform 0.22s var(--ease);
+}
+.home-tab:hover .home-tab-count {
+  transform: translateY(-1px);
+}
+.home-tab.on .home-tab-count {
+  transform: scale(1.04);
+}
+
+.home-card {
+  transition: border-color 0.26s, transform 0.26s var(--ease), box-shadow 0.3s;
+}
+.home-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 20px 44px -28px rgba(0, 0, 0, 0.95), 0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+.home-card-thumb {
+  transition: border-color 0.26s;
+}
+.home-card:hover .home-card-thumb {
+  border-color: rgba(255, 255, 255, 0.16);
+}
+.home-card-thumb img {
+  transition: transform 0.55s var(--ease), filter 0.35s;
+}
+.home-card:hover .home-card-thumb img {
+  transform: scale(1.09);
+  filter: brightness(1.06);
+}
+.home-card-mono {
+  transition: transform 0.4s var(--ease);
+}
+.home-card:hover .home-card-mono {
+  transform: scale(1.1);
+}
+
+.home-link svg {
+  transition: transform 0.22s var(--ease);
+}
+.home-link:hover svg {
+  transform: translateX(3px);
+}
+
+/* ---------- news strip ---------- */
+
+.home-news-pill {
+  transition: transform 0.22s var(--ease), box-shadow 0.25s;
+}
+.home-news-pill:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 24px -14px rgba(255, 255, 255, 0.35);
+}
+.home-news-item {
+  transition: background 0.2s, transform 0.24s var(--ease);
+}
+.home-news-item:not(.static):hover {
+  transform: translateY(-2px);
+}
+.home-news-thumb img {
+  transition: transform 0.45s var(--ease);
+}
+.home-news-item:not(.static):hover .home-news-thumb img {
+  transform: scale(1.1);
+}
+
+/* ---------- status + panels ---------- */
+
+.home-status-dot {
+  animation: statusRing 2.4s ease-out infinite;
+}
+@keyframes statusRing {
+  0% {
+    box-shadow: 0 0 0 0 rgba(127, 227, 155, 0.45), 0 0 0 3px rgba(127, 227, 155, 0.14);
+  }
+  75% {
+    box-shadow: 0 0 0 7px rgba(127, 227, 155, 0), 0 0 0 3px rgba(127, 227, 155, 0.14);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(127, 227, 155, 0), 0 0 0 3px rgba(127, 227, 155, 0.14);
+  }
+}
+
+.home-panel {
+  transition: border-color 0.26s, background 0.26s;
+}
+.home-panel:hover {
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+.home-gauge svg {
+  animation: gaugeGlow 4.5s var(--ease-in-out) infinite;
+}
+@keyframes gaugeGlow {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 0 rgba(255, 255, 255, 0));
+  }
+  50% {
+    filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.18));
+  }
+}
+
+.home-perf-row {
+  transition: color 0.2s;
+}
+.home-perf-row:hover {
+  color: #dfe3e9;
+}
+
+/* ---------- generic controls polish ---------- */
+
+.btn {
+  transition: transform 0.18s var(--ease), background 0.2s, border-color 0.2s, box-shadow 0.2s,
+    color 0.2s, filter 0.2s;
+}
+.btn:hover:not(:disabled) {
+  box-shadow: 0 8px 22px -16px rgba(255, 255, 255, 0.35);
+}
+.btn:active:not(:disabled) {
+  transform: translateY(1px) scale(0.985);
+}
+
+.card.hoverable:hover {
+  box-shadow: 0 24px 52px -34px rgba(0, 0, 0, 0.95), 0 0 0 1px rgba(255, 255, 255, 0.05);
+}
+
+.badge,
+.status-pill {
+  transition: border-color 0.2s, color 0.2s, background 0.2s;
+}
+
+.input,
+.select {
+  transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+}

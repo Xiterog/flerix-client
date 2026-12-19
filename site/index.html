@@ -1,0 +1,742 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f3ecdf" />
+    <meta
+      name="description"
+      content="FLERIX CLIENT — a premium Minecraft: Java Edition launcher and PvP client for Windows. Download the installer."
+    />
+    <title>FLERIX CLIENT — Download</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;450;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="icon" type="image/png" href="eagle-mark.png" />
+    <style>
+      :root {
+        --void: #f3ecdf;
+        --bg: #f6f0e4;
+        --bg-raised: #fbf6ec;
+        --panel: #ffffff;
+        --panel-2: #f8f2e6;
+        --panel-3: #efe6d6;
+        --line: rgba(16, 30, 54, 0.09);
+        --line-strong: rgba(16, 30, 54, 0.16);
+        --line-violet: rgba(16, 30, 54, 0.26);
+        --text: #0f1d33;
+        --text-2: #2b3a52;
+        --muted: #5f6b7e;
+        --dim: #838c9b;
+        --faint: #a0a6ae;
+        --navy: #10294a;
+        --navy-2: #1d3c66;
+        --navy-3: #2d4c76;
+        --navy-deep: #081426;
+        --cream: #e8d6ab;
+        --cream-2: #f1e5c7;
+        --ok: #1e4670;
+        --font-display: 'Space Grotesk', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+        --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+        --font-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Mono', 'Consolas', monospace;
+        --r-xs: 8px;
+        --r-sm: 11px;
+        --r-md: 14px;
+        --r-lg: 18px;
+        --r-xl: 24px;
+        --r-pill: 999px;
+        --shadow-1: 0 1px 2px rgba(16, 30, 54, 0.05), 0 14px 34px -28px rgba(16, 30, 54, 0.28);
+        --shadow-2: 0 2px 4px rgba(16, 30, 54, 0.06), 0 30px 60px -38px rgba(16, 30, 54, 0.38);
+        --shadow-3: 0 4px 8px rgba(16, 30, 54, 0.08), 0 60px 120px -40px rgba(16, 30, 54, 0.55);
+        --ease: cubic-bezier(0.22, 1, 0.36, 1);
+        --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      html[data-theme="dark"] {
+        --void: #0a1120;
+        --bg: #0d1424;
+        --bg-raised: #111a2e;
+        --panel: #121c30;
+        --panel-2: #162238;
+        --panel-3: #1c2a44;
+        --line: rgba(242, 230, 201, 0.08);
+        --line-strong: rgba(242, 230, 201, 0.14);
+        --line-violet: rgba(242, 230, 201, 0.22);
+        --text: #f4ecdf;
+        --text-2: #d8cfb8;
+        --muted: #a89f8a;
+        --dim: #7a7366;
+        --faint: #5a5548;
+        --navy: #e8d6ab;
+        --navy-2: #f1e5c7;
+        --navy-3: #d9c39a;
+        --navy-deep: #050a14;
+        --cream: #10294a;
+        --cream-2: #1d3c66;
+        --ok: #e8d6ab;
+        --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.4), 0 14px 34px -28px rgba(0, 0, 0, 0.8);
+        --shadow-2: 0 2px 4px rgba(0, 0, 0, 0.5), 0 30px 60px -38px rgba(0, 0, 0, 0.9);
+        --shadow-3: 0 4px 8px rgba(0, 0, 0, 0.6), 0 60px 120px -40px rgba(0, 0, 0, 0.95);
+      }
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      html, body { height: 100%; }
+      body {
+        background: var(--void);
+        color: var(--text);
+        font-family: var(--font-body);
+        font-size: 15px;
+        line-height: 1.6;
+        -webkit-font-smoothing: antialiased;
+        text-rendering: optimizeLegibility;
+        overflow-x: hidden;
+        transition: background .3s var(--ease), color .3s var(--ease);
+      }
+      ::selection { background: var(--navy); color: var(--void); }
+      h1, h2, h3, h4 { font-family: var(--font-display); font-weight: 600; letter-spacing: -0.02em; line-height: 1.12; }
+      a { color: var(--navy-2); text-decoration: none; transition: color .18s; }
+      a:hover { color: var(--navy); }
+      .mono { font-family: var(--font-mono); }
+      .muted { color: var(--muted); }
+      .dim { color: var(--dim); }
+      .tiny { font-size: 12px; }
+      .small { font-size: 13px; }
+
+      /* ambience */
+      .ambience { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+      .ambience::before {
+        content: ''; position: absolute; inset: -20%;
+        background:
+          radial-gradient(720px 520px at 14% -8%, rgba(58, 88, 146, 0.24), transparent 70%),
+          radial-gradient(820px 560px at 86% 2%, rgba(16, 30, 54, 0.12), transparent 72%),
+          radial-gradient(960px 760px at 60% 112%, rgba(22, 37, 66, 0.26), transparent 70%);
+        transition: opacity .3s;
+      }
+      html[data-theme="dark"] .ambience::before {
+        background:
+          radial-gradient(720px 520px at 14% -8%, rgba(232, 214, 171, 0.12), transparent 70%),
+          radial-gradient(820px 560px at 86% 2%, rgba(232, 214, 171, 0.06), transparent 72%),
+          radial-gradient(960px 760px at 60% 112%, rgba(232, 214, 171, 0.08), transparent 70%);
+      }
+      .ambience::after {
+        content: ''; position: absolute; inset: 0;
+        background-image: linear-gradient(rgba(16, 30, 54, 0.022) 1px, transparent 1px), linear-gradient(90deg, rgba(16, 30, 54, 0.022) 1px, transparent 1px);
+        background-size: 52px 52px;
+        mask-image: radial-gradient(120% 90% at 50% 0%, #000 12%, transparent 78%);
+        -webkit-mask-image: radial-gradient(120% 90% at 50% 0%, #000 12%, transparent 78%);
+        opacity: 0.7;
+      }
+      html[data-theme="dark"] .ambience::after {
+        background-image: linear-gradient(rgba(242, 230, 201, 0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(242, 230, 201, 0.03) 1px, transparent 1px);
+      }
+      .ambience-grain {
+        position: absolute; inset: 0; opacity: 0.12; mix-blend-mode: overlay;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
+      }
+
+      /* nav */
+      .nav {
+        position: sticky; top: 0; z-index: 50;
+        display: flex; align-items: center; justify-content: space-between;
+        padding: 14px 32px;
+        border-bottom: 1px solid var(--line);
+        background: color-mix(in srgb, var(--bg) 78%, transparent);
+        backdrop-filter: blur(18px) saturate(1.2);
+        -webkit-backdrop-filter: blur(18px) saturate(1.2);
+      }
+      .nav-brand { display: flex; align-items: center; gap: 12px; }
+      .logo-mark {
+        width: 36px; height: 36px; flex: none; display: grid; place-items: center;
+        filter: drop-shadow(0 6px 14px rgba(16, 30, 54, 0.35));
+      }
+      .logo-word { display: flex; flex-direction: column; line-height: 1; }
+      .logo-word strong { font-family: var(--font-display); font-size: 16px; font-weight: 700; letter-spacing: 0.16em; color: var(--text); }
+      .logo-word span { margin-top: 4px; font-family: var(--font-mono); font-size: 8px; letter-spacing: 0.3em; color: var(--dim); text-transform: uppercase; }
+      .nav-links { display: flex; align-items: center; gap: 2px; }
+      .nav-link { padding: 8px 13px; border-radius: 9px; font-size: 13.5px; color: var(--text-2); font-weight: 500; transition: color .18s, background .18s; }
+      .nav-link:hover { color: var(--text); background: color-mix(in srgb, var(--navy) 8%, transparent); }
+      .nav-actions { display: flex; align-items: center; gap: 8px; }
+      .theme-btn {
+        width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--line);
+        background: color-mix(in srgb, var(--panel) 60%, transparent);
+        color: var(--text-2); display: grid; place-items: center; cursor: pointer;
+        transition: color .18s, border-color .18s, background .18s, transform .18s var(--ease);
+      }
+      .theme-btn:hover { color: var(--text); border-color: var(--line-strong); transform: translateY(-1px); }
+      .nav-cta {
+        height: 38px; padding: 0 16px; border-radius: 10px;
+        border: 1px solid color-mix(in srgb, var(--navy) 40%, transparent);
+        background: linear-gradient(180deg, var(--cream-2) 0%, var(--cream) 52%, #c9b38a 100%);
+        color: var(--navy-deep); font-size: 13.5px; font-weight: 600; letter-spacing: 0.02em;
+        display: inline-flex; align-items: center; gap: 7px; cursor: pointer;
+        box-shadow: 0 1px 0 rgba(255,255,255,0.4) inset, 0 12px 30px -14px rgba(16,30,54,0.5);
+        transition: transform .18s var(--ease), box-shadow .2s;
+      }
+      html[data-theme="dark"] .nav-cta { background: linear-gradient(180deg, #f1e5c7 0%, #e8d6ab 52%, #c9b38a 100%); color: #0a1120; }
+      .nav-cta:hover { transform: translateY(-1px); box-shadow: 0 1px 0 rgba(255,255,255,0.5) inset, 0 16px 40px -14px rgba(16,30,54,0.65); }
+      .nav-cta:active { transform: translateY(0) scale(0.99); }
+
+      /* hero */
+      .hero {
+        position: relative; z-index: 1;
+        max-width: 1240px; margin: 0 auto;
+        padding: 80px 32px 48px;
+        display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(360px, 0.95fr);
+        gap: 56px; align-items: center;
+      }
+      .hero-kicker {
+        display: inline-flex; align-items: center; gap: 9px;
+        font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.26em; text-transform: uppercase;
+        color: var(--navy-2); margin-bottom: 18px;
+      }
+      .hero-kicker::before { content: ''; width: 18px; height: 1px; background: linear-gradient(90deg, transparent, var(--navy-2)); }
+      .hero h1 {
+        font-size: clamp(38px, 4.6vw, 62px); font-weight: 600; letter-spacing: -0.04em; line-height: 1.02;
+      }
+      .hero h1 em {
+        font-style: normal;
+        background: linear-gradient(110deg, var(--navy) 0%, var(--navy-2) 35%, var(--cream) 55%, var(--navy-2) 75%, var(--navy) 100%);
+        background-size: 220% 100%;
+        -webkit-background-clip: text; background-clip: text;
+        color: transparent;
+        animation: textShimmer 6s ease-in-out infinite;
+      }
+      @keyframes textShimmer {
+        0% { background-position: 120% 0; }
+        50% { background-position: 0% 0; }
+        100% { background-position: 120% 0; }
+      }
+      .hero-sub { color: var(--muted); font-size: 17px; margin-top: 20px; max-width: 52ch; line-height: 1.6; }
+      .hero-meta {
+        display: flex; align-items: center; gap: 18px; margin-top: 24px; flex-wrap: wrap;
+        font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--faint);
+      }
+      .hero-meta .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 18%, transparent); }
+      .hero-actions { margin-top: 32px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+
+      .btn-primary {
+        height: 54px; padding: 0 26px; border-radius: var(--r-md);
+        border: 1px solid color-mix(in srgb, var(--navy) 40%, transparent);
+        background: linear-gradient(180deg, var(--cream-2) 0%, var(--cream) 52%, #c9b38a 100%);
+        color: var(--navy-deep); font-size: 15px; font-weight: 600; letter-spacing: 0.02em;
+        display: inline-flex; align-items: center; gap: 9px; cursor: pointer;
+        box-shadow: 0 1px 0 rgba(255,255,255,0.4) inset, 0 16px 40px -14px rgba(16,30,54,0.55), 0 0 0 1px rgba(22,37,66,0.3);
+        transition: transform .18s var(--ease), box-shadow .2s;
+      }
+      html[data-theme="dark"] .btn-primary { color: #0a1120; }
+      .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 1px 0 rgba(255,255,255,0.5) inset, 0 22px 52px -14px rgba(16,30,54,0.7), 0 0 0 1px rgba(7,13,24,0.4); }
+      .btn-primary:active { transform: translateY(0) scale(0.99); }
+      .btn-ghost {
+        height: 46px; padding: 0 18px; border-radius: var(--r-sm);
+        border: 1px solid var(--line-strong); background: color-mix(in srgb, var(--panel) 70%, transparent);
+        color: var(--text); font-size: 13.5px; font-weight: 500;
+        display: inline-flex; align-items: center; gap: 8px; cursor: pointer;
+        transition: transform .18s var(--ease), background .2s, border-color .2s;
+      }
+      .btn-ghost:hover { background: color-mix(in srgb, var(--navy) 8%, transparent); border-color: var(--line-violet); transform: translateY(-1px); }
+
+      /* app window mockup */
+      .app-window {
+        position: relative; border-radius: 16px; border: 1px solid var(--line-strong);
+        background: var(--panel); box-shadow: var(--shadow-3);
+        overflow: hidden; aspect-ratio: 4 / 3;
+      }
+      .app-window::before {
+        content: ''; position: absolute; left: 0; right: 0; top: 0; height: 34px;
+        background: color-mix(in srgb, var(--panel-2) 90%, transparent);
+        border-bottom: 1px solid var(--line);
+      }
+      .app-dots { position: absolute; top: 12px; left: 14px; display: flex; gap: 6px; z-index: 2; }
+      .app-dots span { width: 10px; height: 10px; border-radius: 50%; background: var(--line-strong); }
+      .app-dots span:first-child { background: #c97a6a; }
+      .app-dots span:nth-child(2) { background: #d9c39a; }
+      .app-dots span:nth-child(3) { background: #8aa07a; }
+      .app-body { position: absolute; inset: 34px 0 0 0; display: grid; grid-template-columns: 96px 1fr; }
+      .app-sidebar { background: var(--navy-deep); padding: 14px 10px; display: flex; flex-direction: column; gap: 6px; }
+      .app-side-logo { display: flex; align-items: center; gap: 8px; padding: 4px 6px 10px; border-bottom: 1px solid rgba(255,255,255,0.08); margin-bottom: 6px; }
+      .app-side-logo .mark { width: 22px; height: 22px; border-radius: 7px; background: linear-gradient(150deg, #f4ecdd, #f7f1e5 62%); display: grid; place-items: center; }
+      .app-side-logo .mark svg { width: 12px; height: 12px; }
+      .app-side-logo span { font-family: var(--font-display); font-size: 9px; font-weight: 700; letter-spacing: 0.14em; color: #f4ecdf; }
+      .app-nav-item { height: 26px; border-radius: 7px; background: rgba(255,255,255,0.04); }
+      .app-nav-item.active { background: linear-gradient(180deg, #fbf3e1, #ecdcbd); }
+      .app-main { padding: 16px; display: flex; flex-direction: column; gap: 12px; background: var(--bg); }
+      .app-hero { border-radius: 10px; padding: 14px; background: linear-gradient(140deg, color-mix(in srgb, var(--navy) 10%, transparent), var(--panel)); border: 1px solid var(--line); }
+      .app-hero .bar { height: 8px; border-radius: 4px; background: var(--line-strong); margin-bottom: 6px; }
+      .app-hero .bar.w60 { width: 60%; }
+      .app-hero .bar.w40 { width: 40%; }
+      .app-hero .bar.w80 { width: 80%; background: var(--navy); opacity: 0.35; }
+      .app-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+      .app-tile { height: 46px; border-radius: 8px; background: var(--panel); border: 1px solid var(--line); }
+      .app-window .glow {
+        position: absolute; inset: -40% -20% auto auto; width: 60%; height: 60%;
+        background: radial-gradient(circle, color-mix(in srgb, var(--navy) 18%, transparent), transparent 70%);
+        filter: blur(20px); pointer-events: none;
+      }
+
+      /* download card */
+      .download-card {
+        position: relative; border-radius: var(--r-xl); border: 1px solid var(--line-strong);
+        background: var(--panel); box-shadow: var(--shadow-2); padding: 26px; overflow: hidden;
+      }
+      .download-card::after { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: linear-gradient(90deg, transparent, var(--navy-2), transparent); }
+      .dc-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+      .dc-title { font-family: var(--font-display); font-size: 16px; font-weight: 600; }
+      .dc-sub { font-size: 12px; color: var(--dim); margin-top: 3px; }
+      .badge { display: inline-flex; align-items: center; gap: 5px; height: 22px; padding: 0 9px; border-radius: 6px; font-family: var(--font-mono); font-size: 9.5px; letter-spacing: 0.07em; text-transform: uppercase; color: var(--muted); background: color-mix(in srgb, var(--navy) 6%, transparent); border: 1px solid var(--line); }
+      .badge.ok { color: var(--ok); background: color-mix(in srgb, var(--ok) 10%, transparent); border-color: color-mix(in srgb, var(--ok) 22%, transparent); }
+      .dc-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 11px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
+      .dc-row:last-child { border-bottom: 0; }
+      .dc-row .label { color: var(--muted); }
+      .dc-row .value { font-family: var(--font-mono); font-size: 12px; color: var(--text-2); text-align: right; word-break: break-all; }
+      .dc-row .value.hash { font-size: 10.5px; letter-spacing: 0.02em; }
+      .btn-download {
+        width: 100%; height: 52px; margin-top: 18px; border-radius: var(--r-md);
+        border: 1px solid color-mix(in srgb, var(--navy) 40%, transparent);
+        background: linear-gradient(180deg, var(--cream-2) 0%, var(--cream) 52%, #c9b38a 100%);
+        color: var(--navy-deep); font-size: 15px; font-weight: 600; letter-spacing: 0.02em;
+        display: inline-flex; align-items: center; justify-content: center; gap: 9px; cursor: pointer;
+        box-shadow: 0 1px 0 rgba(255,255,255,0.4) inset, 0 16px 40px -14px rgba(16,30,54,0.55);
+        transition: transform .18s var(--ease), box-shadow .2s;
+      }
+      html[data-theme="dark"] .btn-download { color: #0a1120; }
+      .btn-download:hover { transform: translateY(-2px); box-shadow: 0 1px 0 rgba(255,255,255,0.5) inset, 0 22px 52px -14px rgba(16,30,54,0.7); }
+      .dc-note { font-size: 11.5px; color: var(--dim); margin-top: 12px; line-height: 1.55; }
+
+      /* sections */
+      section { position: relative; z-index: 1; max-width: 1240px; margin: 0 auto; padding: 80px 32px; }
+      .section-head { margin-bottom: 36px; max-width: 720px; }
+      .section-kicker { display: inline-flex; align-items: center; gap: 9px; font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.26em; text-transform: uppercase; color: var(--navy-2); margin-bottom: 12px; }
+      .section-kicker::before { content: ''; width: 18px; height: 1px; background: linear-gradient(90deg, transparent, var(--navy-2)); }
+      .section-title { font-size: clamp(28px, 3vw, 40px); font-weight: 600; letter-spacing: -0.03em; }
+      .section-sub { color: var(--muted); font-size: 15px; margin-top: 10px; line-height: 1.6; }
+      .grid { display: grid; gap: 18px; }
+      .grid.cols-2 { grid-template-columns: repeat(2, minmax(0,1fr)); }
+      .grid.cols-3 { grid-template-columns: repeat(3, minmax(0,1fr)); }
+      .grid.cols-4 { grid-template-columns: repeat(4, minmax(0,1fr)); }
+      .card {
+        position: relative; border-radius: var(--r-lg); border: 1px solid var(--line);
+        background: color-mix(in srgb, var(--panel) 70%, transparent);
+        box-shadow: var(--shadow-1); padding: 24px;
+        transition: border-color .24s, transform .24s var(--ease), box-shadow .24s, background .24s;
+      }
+      .card:hover { border-color: var(--line-violet); transform: translateY(-3px); box-shadow: var(--shadow-2); }
+      .card-icon {
+        width: 40px; height: 40px; border-radius: 11px; display: grid; place-items: center;
+        background: color-mix(in srgb, var(--navy) 10%, transparent);
+        border: 1px solid color-mix(in srgb, var(--navy) 18%, transparent);
+        color: var(--navy-2); margin-bottom: 14px;
+      }
+      .card h3 { font-size: 16px; font-weight: 600; margin-bottom: 7px; letter-spacing: -0.01em; }
+      .card p { font-size: 13.5px; color: var(--muted); line-height: 1.6; }
+
+      .steps { display: grid; gap: 14px; }
+      .step { display: flex; gap: 16px; align-items: flex-start; padding: 20px; border-radius: var(--r-md); border: 1px solid var(--line); background: color-mix(in srgb, var(--panel) 50%, transparent); transition: border-color .2s, transform .2s var(--ease); }
+      .step:hover { border-color: var(--line-strong); transform: translateY(-1px); }
+      .step-num { flex: none; width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; font-family: var(--font-mono); font-size: 12.5px; font-weight: 600; color: var(--navy-deep); background: linear-gradient(180deg, var(--cream-2), var(--cream)); box-shadow: 0 0 0 1px color-mix(in srgb, var(--navy) 30%, transparent); }
+      .step strong { display: block; font-size: 15px; font-weight: 600; margin-bottom: 4px; letter-spacing: -0.01em; }
+      .step p { font-size: 13.5px; color: var(--muted); line-height: 1.6; }
+      .step p .mono { font-size: 12.5px; }
+
+      .reqs { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; }
+      .req { padding: 16px 18px; border-radius: var(--r-md); border: 1px solid var(--line); background: color-mix(in srgb, var(--panel) 50%, transparent); }
+      .req strong { display: block; font-size: 13.5px; font-weight: 600; margin-bottom: 4px; }
+      .req span { font-size: 12.5px; color: var(--muted); line-height: 1.55; }
+
+      .trust-strip {
+        display: flex; align-items: center; justify-content: center; gap: 32px; flex-wrap: wrap;
+        padding: 28px 32px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+        font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--dim);
+      }
+      .trust-strip span { display: inline-flex; align-items: center; gap: 8px; }
+      .trust-strip .dot { width: 5px; height: 5px; border-radius: 50%; background: var(--navy-2); }
+
+      footer {
+        position: relative; z-index: 1; border-top: 1px solid var(--line);
+        padding: 40px 32px 28px; max-width: 1240px; margin: 0 auto;
+      }
+      .foot-grid { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; gap: 32px; margin-bottom: 28px; }
+      .foot-brand { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+      .foot-brand .logo-mark { width: 30px; height: 30px; }
+      .foot-brand strong { font-family: var(--font-display); font-size: 14px; letter-spacing: 0.14em; }
+      .foot-col h4 { font-size: 11px; font-family: var(--font-mono); letter-spacing: 0.2em; text-transform: uppercase; color: var(--dim); margin-bottom: 12px; font-weight: 500; }
+      .foot-col a { display: block; font-size: 13px; color: var(--muted); padding: 4px 0; transition: color .18s; }
+      .foot-col a:hover { color: var(--text); }
+      .foot-bottom { border-top: 1px solid var(--line); padding-top: 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 11.5px; color: var(--dim); }
+      .foot-bottom .mono { font-size: 11px; }
+
+      @media (max-width: 960px) {
+        .hero { grid-template-columns: 1fr; padding-top: 56px; gap: 40px; }
+        .grid.cols-3, .grid.cols-4 { grid-template-columns: repeat(2, minmax(0,1fr)); }
+        .reqs { grid-template-columns: 1fr; }
+        .foot-grid { grid-template-columns: 1fr 1fr; }
+      }
+      @media (max-width: 620px) {
+        .nav-links { display: none; }
+        .grid.cols-2, .grid.cols-3, .grid.cols-4 { grid-template-columns: 1fr; }
+        .hero h1 { font-size: 36px; }
+        .foot-grid { grid-template-columns: 1fr; }
+      }
+
+      @keyframes fadeUp { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+      @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+      @keyframes floatY { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+      @keyframes pulseDot { 0%,100% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 18%, transparent); } 50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--ok) 8%, transparent); } }
+
+      .hero, section, .trust-strip { animation: fadeUp .7s var(--ease-out) both; }
+      .hero { animation-delay: .05s; }
+      section:nth-of-type(1) { animation-delay: .12s; }
+
+      /* scroll-reveal */
+      .reveal { opacity: 0; transform: translateY(22px); transition: opacity .7s var(--ease-out), transform .7s var(--ease-out); }
+      .reveal.in { opacity: 1; transform: none; }
+      .reveal-stagger > * { opacity: 0; transform: translateY(18px); transition: opacity .6s var(--ease-out), transform .6s var(--ease-out); }
+      .reveal-stagger.in > * { opacity: 1; transform: none; }
+      .reveal-stagger.in > *:nth-child(1) { transition-delay: .05s; }
+      .reveal-stagger.in > *:nth-child(2) { transition-delay: .12s; }
+      .reveal-stagger.in > *:nth-child(3) { transition-delay: .19s; }
+      .reveal-stagger.in > *:nth-child(4) { transition-delay: .26s; }
+      .reveal-stagger.in > *:nth-child(5) { transition-delay: .33s; }
+      .reveal-stagger.in > *:nth-child(6) { transition-delay: .40s; }
+
+      .app-window { animation: fadeUp .9s var(--ease-out) .2s both, floatY 6s ease-in-out 1.2s infinite; }
+      .hero-meta .dot { animation: pulseDot 2.4s var(--ease-in-out) infinite; }
+      .card, .step, .req { transition: border-color .24s, transform .24s var(--ease), box-shadow .24s, background .24s, opacity .6s var(--ease-out); }
+
+      /* hero entrance stagger */
+      .hero-kicker { animation: fadeUp .6s var(--ease-out) .1s both; }
+      .hero h1 { animation: fadeUp .7s var(--ease-out) .2s both; }
+      .hero-sub { animation: fadeUp .7s var(--ease-out) .32s both; }
+      .hero-meta { animation: fadeUp .7s var(--ease-out) .42s both; }
+      .hero-actions { animation: fadeUp .7s var(--ease-out) .52s both; }
+          .logo-mark img { width: 100%; height: 100%; object-fit: cover; border-radius: 9px; display: block; }
+    </style>
+  </head>
+  <body>
+    <div class="ambience" aria-hidden="true">
+      <div class="ambience-grain"></div>
+    </div>
+
+    <nav class="nav">
+      <div class="nav-brand">
+        <div class="logo-mark"><img src="eagle-mark.png" alt="" /></div>
+        <div class="logo-word">
+          <strong>FLERIX</strong>
+          <span>CLIENT</span>
+        </div>
+      </div>
+      <div class="nav-links">
+        <a class="nav-link" href="#features">Features</a>
+        <a class="nav-link" href="#install">Install</a>
+        <a class="nav-link" href="#requirements">Requirements</a>
+        <a class="nav-link" href="#about">About</a>
+      </div>
+      <div class="nav-actions">
+        <button class="theme-btn" id="theme-toggle" aria-label="Toggle theme" title="Toggle theme">
+          <svg id="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+          <svg id="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+        <a class="nav-cta" href="#download">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 21h14"/></svg>
+          Download
+        </a>
+      </div>
+    </nav>
+
+    <main>
+      <div class="hero">
+        <div>
+          <div class="hero-kicker">Windows 10 / 11 · x64 · v1.1.7</div>
+          <h1>A premium <em>Minecraft: Java</em> launcher and PvP client.</h1>
+          <p class="hero-sub">
+            Real versions from Mojang's index. Real mods from Modrinth. Real JVM flags, real
+            accounts, real measured launches. No fake FPS counters, no simulated ping, no invented
+            numbers anywhere in the UI.
+          </p>
+          <div class="hero-meta">
+            <span class="dot"></span>
+            <span>Signed installer</span>
+            <span>·</span>
+            <span>124,056,424 bytes</span>
+            <span>·</span>
+            <span>Offline-capable</span>
+            <span>·</span>
+            <span>No telemetry</span>
+          </div>
+          <div class="hero-actions">
+            <a class="btn-primary" href="https://github.com/Xiterog/flerix-client/releases/download/v1.1.7/FLERIX-CLIENT-1.1.7-x64.exe" download>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 21h14"/></svg>
+              Download for Windows
+            </a>
+            <a class="btn-ghost" href="#install">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l3 2"/></svg>
+              How to install
+            </a>
+          </div>
+        </div>
+
+        <div class="app-window">
+          <div class="glow"></div>
+          <div class="app-dots"><span></span><span></span><span></span></div>
+          <div class="app-body">
+            <div class="app-sidebar">
+              <div class="app-side-logo">
+                <div class="mark">
+                  <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M16 11.6h17.4l-4.5 7.9h-6.1v4.7h8.2l-4.8 8.1h-3.4v7.7H16z" fill="#e8d6ab"/></svg>
+                </div>
+                <span>FLERIX</span>
+              </div>
+              <div class="app-nav-item active"></div>
+              <div class="app-nav-item"></div>
+              <div class="app-nav-item"></div>
+              <div class="app-nav-item"></div>
+              <div class="app-nav-item"></div>
+              <div class="app-nav-item"></div>
+            </div>
+            <div class="app-main">
+              <div class="app-hero">
+                <div class="bar w80"></div>
+                <div class="bar w60"></div>
+                <div class="bar w40"></div>
+              </div>
+              <div class="app-row">
+                <div class="app-tile"></div>
+                <div class="app-tile"></div>
+                <div class="app-tile"></div>
+              </div>
+              <div class="app-row">
+                <div class="app-tile"></div>
+                <div class="app-tile"></div>
+                <div class="app-tile"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="trust-strip reveal">
+        <span><span class="dot"></span>Real Mojang version index</span>
+        <span><span class="dot"></span>Modrinth mods &amp; deps</span>
+        <span><span class="dot"></span>Microsoft OAuth + refresh</span>
+        <span><span class="dot"></span>SHA-1 verified downloads</span>
+        <span><span class="dot"></span>Local-only data</span>
+      </div>
+    </main>
+
+    <section id="download" class="reveal">
+      <div class="section-head">
+        <div class="section-kicker">Download</div>
+        <h2 class="section-title">Get FLERIX CLIENT.</h2>
+        <p class="section-sub">One installer, per-user, no administrator rights, no background services.</p>
+      </div>
+      <div style="max-width: 640px;">
+        <div class="download-card">
+          <div class="dc-head">
+            <div>
+              <div class="dc-title">FLERIX CLIENT 1.1.7</div>
+              <div class="dc-sub">NSIS installer · per-user · desktop shortcut</div>
+            </div>
+            <span class="badge ok">Latest</span>
+          </div>
+          <div class="dc-row"><span class="label">File</span><span class="value">FLERIX-CLIENT-1.1.7-x64.exe</span></div>
+          <div class="dc-row"><span class="label">Size</span><span class="value">124,056,424 bytes (118.3 MB)</span></div>
+          <div class="dc-row"><span class="label">Platform</span><span class="value">Windows 10 / 11, x64</span></div>
+          <div class="dc-row"><span class="label">Built-in cape</span><span class="value">FLX Original only</span></div>
+          <div class="dc-row"><span class="label">SHA-256</span><span class="value hash">67e5aace440a357b25bc333bed25434a3ffdea7a2e9eef01a5e525e8bf91846a</span></div>
+          <div class="dc-row"><span class="label">Signature</span><span class="value">Authenticode (self-signed dev cert)</span></div>
+          <a class="btn-download" href="https://github.com/Xiterog/flerix-client/releases/download/v1.1.7/FLERIX-CLIENT-1.1.7-x64.exe" download>
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 21h14"/></svg>
+            Download installer
+          </a>
+          <p class="dc-note">The build is signed with a self-signed development certificate, so Windows cannot yet vouch for the publisher. A trusted-publisher build is coming once a code-signing certificate is in place — see the install steps.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="features" class="reveal">
+      <div class="section-head">
+        <div class="section-kicker">What you get</div>
+        <h2 class="section-title">A launcher that does the work.</h2>
+        <p class="section-sub">Everything on this list is backed by a real call to Mojang, Modrinth or your own machine — not a mock.</p>
+      </div>
+      <div class="grid cols-3 reveal-stagger">
+        <div class="card">
+          <div class="card-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4z"/><path d="M4 10h16M10 4v16"/></svg></div>
+          <h3>Real version index</h3>
+          <p>Every Minecraft release read live from Mojang piston meta, with the Java version each one requires shown before you launch.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l9 5-9 5-9-5 9-5z"/><path d="M3 12l9 5 9-5M3 17l9 5 9-5"/></svg></div>
+          <h3>Mods &amp; modpacks</h3>
+          <p>Search Modrinth, resolve dependencies against your version and loader, and download with SHA-1 verification.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg></div>
+          <h3>Tuned JVM</h3>
+          <p>Heap bounds, GC presets and argument templates — applied to a real command line, not a slider that does nothing.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
+          <h3>Microsoft accounts</h3>
+          <p>Sign in with your Microsoft account, with token refresh handled in the background. Offline UUID profiles work too.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+          <h3>Verified downloads</h3>
+          <p>Client jars, libraries, natives and assets are downloaded and checked against Mojang's manifests.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 21h14"/></svg></div>
+          <h3>Skins, HUD &amp; cosmetics</h3>
+          <p>Skin manager, HUD editor and cosmetic slots — all stored locally, nothing uploaded anywhere.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="install" class="reveal">
+      <div class="section-head">
+        <div class="section-kicker">Install</div>
+        <h2 class="section-title">Three steps, then play.</h2>
+        <p class="section-sub">FLERIX is a per-user install: no administrator rights, no background services.</p>
+      </div>
+      <div class="steps reveal-stagger">
+        <div class="step">
+          <div class="step-num">1</div>
+          <div>
+            <strong>Download the installer</strong>
+            <p>Grab <span class="mono">FLERIX-CLIENT-1.1.7-x64.exe</span> from the download card above. Check the SHA-256 against the value shown if you want to be sure.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <div>
+            <strong>Run it</strong>
+            <p>Double-click the installer. If Windows SmartScreen appears, click <em>More info → Run anyway</em> — the build is signed with a self-signed development certificate, so Windows cannot yet vouch for the publisher.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <div>
+            <strong>Launch FLERIX CLIENT</strong>
+            <p>Open it from the desktop shortcut. Sign in with Microsoft or create an offline profile, pick a version, and play. FLERIX detects the Java runtimes on your machine automatically.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="requirements" class="reveal">
+      <div class="section-head">
+        <div class="section-kicker">Requirements</div>
+        <h2 class="section-title">What you need.</h2>
+        <p class="section-sub">FLERIX shows the Java version each Minecraft release requires and flags a mismatch before launch.</p>
+      </div>
+      <div class="reqs reveal-stagger">
+        <div class="req"><strong>Operating system</strong><span>Windows 10 or 11, 64-bit.</span></div>
+        <div class="req"><strong>Java</strong><span>Detected automatically: JAVA_HOME, the registry, Mojang's runtime folder and FLERIX's own. The right version is shown per Minecraft release.</span></div>
+        <div class="req"><strong>Disk space</strong><span>About 124.3 MB for the client plus space for versions, mods and worlds.</span></div>
+        <div class="req"><strong>Network</strong><span>Required for the first download of a version and for Modrinth search. Launching an already-installed version works offline.</span></div>
+        <div class="req"><strong>Account</strong><span>Microsoft account for online play, or an offline profile with a chosen username.</span></div>
+        <div class="req"><strong>Graphics</strong><span>Anything that runs Minecraft: Java Edition. No special GPU required by the launcher itself.</span></div>
+      </div>
+    </section>
+
+    <section id="about" class="reveal">
+      <div class="section-head">
+        <div class="section-kicker">About</div>
+        <h2 class="section-title">Independent. Honest. Local.</h2>
+        <p class="section-sub">FLERIX CLIENT is an independent project. It is not affiliated with Mojang or Microsoft.</p>
+      </div>
+      <div class="grid cols-2 reveal-stagger">
+        <div class="card">
+          <h3>No telemetry</h3>
+          <p>Nothing is uploaded anywhere. Accounts, skins, mods and settings are stored on your machine. Microsoft tokens are encrypted by the host.</p>
+        </div>
+        <div class="card">
+          <h3>No fake numbers</h3>
+          <p>No fabricated FPS, ping or download stats. Every number shown comes from a real measurement or a real API response.</p>
+        </div>
+        <div class="card">
+          <h3>Respects licences</h3>
+          <p>FLERIX does not bypass authentication, does not modify game files that grant an unfair advantage on servers that forbid it, and respects every mod's licence.</p>
+        </div>
+        <div class="card">
+          <h3>Open foundations</h3>
+          <p>Built on Electron, React, Vite and TypeScript, with Lucide icons. Data from Mojang piston meta, Mojang launcher content, Modrinth and Fabric meta.</p>
+        </div>
+      </div>
+    </section>
+    </main>
+
+    <footer>
+      <div class="foot-grid">
+        <div>
+          <div class="foot-brand">
+            <div class="logo-mark"><img src="eagle-mark.png" alt="" /></div>
+            <strong>FLERIX CLIENT</strong>
+          </div>
+          <p class="small muted" style="max-width: 34ch; line-height: 1.6;">A premium Minecraft: Java Edition launcher and PvP client for Windows. Play better. Play faster.</p>
+        </div>
+        <div class="foot-col">
+          <h4>Product</h4>
+          <a href="#download">Download</a>
+          <a href="#features">Features</a>
+          <a href="#install">Install</a>
+          <a href="#requirements">Requirements</a>
+        </div>
+        <div class="foot-col">
+          <h4>Project</h4>
+          <a href="#about">About</a>
+          <a href="https://github.com/Xiterog/flerix-client" target="_blank" rel="noopener">Source</a>
+          <a href="https://github.com/Xiterog/flerix-client/releases" target="_blank" rel="noopener">Releases</a>
+        </div>
+        <div class="foot-col">
+          <h4>Legal</h4>
+
+        </div>
+      </div>
+      <div class="foot-bottom">
+        <span>Minecraft is a trademark of Mojang Studios. FLERIX CLIENT is not affiliated with Mojang or Microsoft.</span>
+        <span class="mono">© 2026 FLERIX · v1.1.7</span>
+      </div>
+    </footer>
+
+    <script>
+      (function () {
+        // scroll-reveal via IntersectionObserver
+        if ('IntersectionObserver' in window) {
+          const io = new IntersectionObserver((entries) => {
+            entries.forEach((e) => {
+              if (e.isIntersecting) {
+                e.target.classList.add('in');
+                io.unobserve(e.target);
+              }
+            });
+          }, { threshold: 0.15, rootMargin: '0px 0px -40px 0px' });
+          document.querySelectorAll('.reveal, .reveal-stagger').forEach((el) => io.observe(el));
+        } else {
+          document.querySelectorAll('.reveal, .reveal-stagger').forEach((el) => el.classList.add('in'));
+        }
+      })();
+      (function () {
+        const root = document.documentElement;
+        const toggle = document.getElementById('theme-toggle');
+        const sun = document.getElementById('icon-sun');
+        const moon = document.getElementById('icon-moon');
+        const stored = localStorage.getItem('flerix.site.theme');
+        const initial = stored || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        function apply(theme) {
+          root.setAttribute('data-theme', theme);
+          if (sun && moon) {
+            sun.style.display = theme === 'dark' ? 'none' : '';
+            moon.style.display = theme === 'dark' ? '' : 'none';
+          }
+          localStorage.setItem('flerix.site.theme', theme);
+        }
+        apply(initial);
+        toggle && toggle.addEventListener('click', () => {
+          apply(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+        });
+      })();
+    </script>
+  </body>
+</html>
