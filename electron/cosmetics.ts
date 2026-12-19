@@ -1,7 +1,8 @@
+import fsSync from 'node:fs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { instanceDir, resolveGameDir } from './paths';
-import { FLX_CATALOG } from '../src/core/cosmetics';
+import { BUNDLED_CAPES, FLX_CATALOG } from '../src/core/cosmetics';
 import type { LoaderId } from '../src/core/types';
 
 /**
@@ -172,32 +173,60 @@ async function readArtDirectory(
   return items;
 }
 
-/**
- * Cape PNGs that older launcher builds copied into the instance art folder.
- * FLX Original is now the only built-in cape, so the launcher no longer ships
- * bundled cape files and removes these leftovers during sync.
- */
-const LEGACY_BUNDLED_CAPE_FILES = [
-  'flx_butterfly.png',
-  'flx_kitty.png',
-  'flx_lantern.png',
-  'flx_panda.png',
-  'flx_smile.png',
-  'flx_sparkle.png',
-];
-
-/** Removes old bundled cape PNGs from the instance art folder. */
-export async function ensureBundledCapes(capesDir: string): Promise<void> {
-  for (const fileName of LEGACY_BUNDLED_CAPE_FILES) {
+/** Locates the bundled cape PNGs inside the web bundle (dist/capes). */
+function bundledCapesDir(): string | null {
+  const candidates = [
+    path.join(__dirname, '..', 'dist', 'capes'),
+    path.join(process.cwd(), 'dist', 'capes'),
+    path.join(process.resourcesPath ?? '', 'app.asar', 'dist', 'capes'),
+  ];
+  for (const candidate of candidates) {
     try {
-      await fs.rm(path.join(capesDir, fileName), { force: true });
+      if (fsSync.statSync(candidate).isDirectory()) return candidate;
     } catch {
-      // A locked or missing file must not stop the launcher.
+      // Try the next location.
+    }
+  }
+  return null;
+}
+
+/**
+ * Copies the launcher's bundled capes into the instance art folder. The mod
+ * scans that folder for `*.png` and turns each file into a `custom_cape_<key>`
+ * item, so a copied file is immediately wearable without a user upload.
+ */
+export async function ensureBundledCapes(capesDir: string): Promise<void> {
+  const source = bundledCapesDir();
+  if (!source) return;
+  try {
+    await fs.mkdir(capesDir, { recursive: true });
+  } catch {
+    return;
+  }
+  for (const cape of BUNDLED_CAPES) {
+    const from = path.join(source, cape.fileName);
+    const to = path.join(capesDir, cape.fileName);
+    try {
+      const sourceStat = await fs.stat(from);
+      if (!sourceStat.isFile()) continue;
+      let same = false;
+      try {
+        const targetStat = await fs.stat(to);
+        if (targetStat.isFile() && targetStat.size === sourceStat.size) {
+          const [sourceBytes, targetBytes] = await Promise.all([fs.readFile(from), fs.readFile(to)]);
+          same = sourceBytes.equals(targetBytes);
+        }
+      } catch {
+        same = false;
+      }
+      if (!same) await fs.copyFile(from, to);
+    } catch {
+      // A missing bundled file or a locked target must not stop the launcher.
     }
   }
 }
 
-/** Cleans old bundled cape files from a Minecraft instance's FLX config folder. */
+/** Copies the bundled capes into a Minecraft instance's FLX config folder. */
 export async function syncBundledCapes(instanceDirPath: string): Promise<void> {
   await ensureBundledCapes(path.join(instanceDirPath, 'config', 'flxclient', 'capes'));
 }
@@ -212,7 +241,7 @@ async function readState(target: CosmeticsTarget): Promise<CosmeticsState> {
     readArtDirectory(dirs.cosmeticsDir, 'cosmetic'),
   ]);
   // Only FLX Original and capes that exist as PNG files can be equipped. A
-  // removed bundled cape in an old config falls back to FLX Original.
+  // missing cape in an old config falls back to FLX Original.
   const knownCapeIds = new Set([
     ...FLX_CATALOG.filter((item) => item.type === 'cape').map((item) => item.id),
     ...customCapes.map((cape) => cape.id),

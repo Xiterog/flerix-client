@@ -231,8 +231,10 @@ export const FLX_CATALOG: FlxCosmeticItem[] = [
 export const DEFAULT_CAPE_ID = 'flx_original';
 
 /**
- * Bundled capes shipped with the launcher. FLX Original is now the only
- * built-in cape, so this list is empty and no cape PNGs are shipped.
+ * Capes that ship with the launcher. The PNG files live in `public/capes/`
+ * (copied to `dist/capes/` in a build) and the desktop host copies them into
+ * `config/flxclient/capes/` of the selected instance, so the bundled mod draws
+ * them with the same `custom_cape_<key>` IDs it scans from that folder.
  */
 export interface BundledCape {
   id: string;
@@ -248,7 +250,68 @@ export interface BundledCape {
 
 
 
-export const BUNDLED_CAPES: BundledCape[] = [];
+export const BUNDLED_CAPES: BundledCape[] = [
+  {
+    id: 'custom_cape_flx_panda',
+    key: 'flx_panda',
+    fileName: 'flx_panda.png',
+    name: 'Panda Night',
+    description: 'Star-filled night with the 貓熊 mark and white spirit flames.',
+    rarity: 'LEGENDARY',
+    color: '#e6e8ee',
+    dataUrl: './capes/flx_panda.png',
+  },
+  {
+    id: 'custom_cape_flx_butterfly',
+    key: 'flx_butterfly',
+    fileName: 'flx_butterfly.png',
+    name: 'Moon Butterfly',
+    description: 'A white butterfly inside a dark moon ring.',
+    rarity: 'EPIC',
+    color: '#e8ebf2',
+    dataUrl: './capes/flx_butterfly.png',
+  },
+  {
+    id: 'custom_cape_flx_lantern',
+    key: 'flx_lantern',
+    fileName: 'flx_lantern.png',
+    name: 'Night Lanterns',
+    description: 'Two warm lanterns on a clean white cloth.',
+    rarity: 'RARE',
+    color: '#e8a33c',
+    dataUrl: './capes/flx_lantern.png',
+  },
+  {
+    id: 'custom_cape_flx_smile',
+    key: 'flx_smile',
+    fileName: 'flx_smile.png',
+    name: 'White Smiles',
+    description: 'Two small pixel smiles on white.',
+    rarity: 'COMMON',
+    color: '#f2f3f6',
+    dataUrl: './capes/flx_smile.png',
+  },
+  {
+    id: 'custom_cape_flx_kitty',
+    key: 'flx_kitty',
+    fileName: 'flx_kitty.png',
+    name: 'Midnight Kitty',
+    description: 'A white pixel cat face on black.',
+    rarity: 'RARE',
+    color: '#aeb6c8',
+    dataUrl: './capes/flx_kitty.png',
+  },
+  {
+    id: 'custom_cape_flx_sparkle',
+    key: 'flx_sparkle',
+    fileName: 'flx_sparkle.png',
+    name: 'Blue Sparkle',
+    description: 'Blue glitter and stars on deep navy.',
+    rarity: 'EPIC',
+    color: '#2aa8ff',
+    dataUrl: './capes/flx_sparkle.png',
+  },
+];
 
 export function bundledCapeById(id: string): BundledCape | undefined {
   return BUNDLED_CAPES.find((cape) => cape.id === id);

@@ -607,7 +607,7 @@ export default function Cosmetics() {
                     : 'FLX will create cosmetics.json on the next equip. The mod reads it on launch.'
                   : 'Open the Windows desktop app to read and write this file.'}
                 {versionSupported
-                  ? ' Only FLX Original is a built-in cape now. Other capes are custom PNG files you import yourself, or uploaded skins that the mod reads as a cape.'
+                  ? ' The bundled FLX capes ship with the launcher and are copied into the capes folder. You can also import your own PNG or use FLX Original.'
                   : ''}
               </p>
             </div>
