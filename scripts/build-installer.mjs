@@ -323,6 +323,8 @@ if (unsigned) {
 const makensis = findMakensis();
 // The cached toolchain keeps its includes, stubs and plugins next to linux/.
 const nsisDir = path.dirname(path.dirname(makensis));
+const uiDir = path.join(root, 'build', 'installer');
+run('setup ui', process.execPath, [path.join(root, 'scripts', 'make-installer-ui.mjs')]);
 console.log(`\n▸ nsis\n  compiler: ${makensis}`);
 
 const nsisLog = spawnSync(
@@ -332,6 +334,7 @@ const nsisLog = spawnSync(
     `-DAPP_DIR=${appDir}`,
     `-DOUTFILE=${outFile}`,
     `-DICON=${iconPath}`,
+    `-DUI_DIR=${uiDir}`,
     '-V2',
     path.join(root, 'flerix.nsi'),
   ],

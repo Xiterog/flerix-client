@@ -11,3 +11,5 @@ dev-server.log
 artifacts
 *.zip
 /FLX-Client-*.jar
+
+/build/installer/

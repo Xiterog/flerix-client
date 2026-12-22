@@ -11,11 +11,12 @@ if [ -z "${GH_TOKEN:-}" ]; then
 fi
 
 PAYLOAD_FILE="$ROOT/artifacts/release-payload-118.json"
-TAG="v1.1.7"
+TAG="v1.1.8"
 OWNER="Xiterog"
 REPO="flerix-client"
 ASSETS=(
-  "$ROOT/release/FLERIX-CLIENT-1.1.7-x64.exe"
+  "$ROOT/release/FLERIX-CLIENT-1.1.8-x64.exe"
+  "$ROOT/release/latest.yml"
 )
 
 if [ ! -f "$PAYLOAD_FILE" ]; then
