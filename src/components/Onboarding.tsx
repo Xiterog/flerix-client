@@ -32,17 +32,7 @@ export function hasCompletedOnboarding(): boolean {
   }
 }
 
-type Step = 'boot' | 'folder' | 'account' | 'done';
-
-const BOOT_STAGES = [
-  { at: 0, label: 'Preparing workspace', note: 'Setting up the FLX launcher' },
-  { at: 26, label: 'Checking game files', note: 'Looking for Minecraft and Java' },
-  { at: 54, label: 'Tuning the client', note: 'Blue theme and smooth motion' },
-  { at: 80, label: 'Almost ready', note: 'Opening first-run setup' },
-] as const;
-
-const RING_RADIUS = 54;
-const RING_LENGTH = 2 * Math.PI * RING_RADIUS;
+type Step = 'folder' | 'account' | 'done';
 
 function useSetupSound() {
   const [muted, setMuted] = useState(() => {
@@ -54,7 +44,6 @@ function useSetupSound() {
   });
   const mutedRef = useRef(muted);
   const ctxRef = useRef<AudioContext | null>(null);
-  const bootPlayed = useRef(false);
 
   useEffect(() => {
     mutedRef.current = muted;
@@ -131,13 +120,6 @@ function useSetupSound() {
     [getContext],
   );
 
-  const playBoot = useCallback(() => {
-    note(293.66, 0, 0.8, 0.035, 'sine');
-    note(440, 0.16, 0.7, 0.032, 'sine');
-    note(587.33, 0.34, 0.85, 0.034, 'sine');
-    note(880, 0.58, 1.0, 0.024, 'triangle');
-  }, [note]);
-
   const playClick = useCallback(() => {
     note(620, 0, 0.08, 0.022, 'sine');
     note(930, 0.04, 0.09, 0.012, 'sine');
@@ -159,15 +141,14 @@ function useSetupSound() {
     return () => window.removeEventListener('pointerdown', unlock);
   }, [getContext]);
 
-  return { muted, setMuted, bootPlayed, playBoot, playClick, playSuccess };
+  return { muted, setMuted, playClick, playSuccess };
 }
 
 export function Onboarding({ onDone }: { onDone: () => void }) {
   const { settings, updateSettings } = useApp();
-  const { muted, setMuted, bootPlayed, playBoot, playClick, playSuccess } = useSetupSound();
+  const { muted, setMuted, playClick, playSuccess } = useSetupSound();
 
-  const [step, setStep] = useState<Step>('boot');
-  const [bootProgress, setBootProgress] = useState(0);
+  const [step, setStep] = useState<Step>('folder');
   const setupRef = useRef<HTMLDivElement>(null);
 
   const [gamePath, setGamePath] = useState(() =>
@@ -183,39 +164,6 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
   useEffect(() => {
     setupRef.current?.scrollTo({ top: 0 });
   }, [step]);
-
-  // First-run boot animation: a short, smooth progress sweep.
-  useEffect(() => {
-    if (step !== 'boot') return;
-    const duration = 3300;
-    const started = performance.now();
-    let endTimer = 0;
-    const timer = window.setInterval(() => {
-      const elapsed = performance.now() - started;
-      const t = Math.min(1, elapsed / duration);
-      const eased = 1 - Math.pow(1 - t, 3);
-      const pct = Math.min(100, Math.round(eased * 100));
-      setBootProgress(pct);
-      if (t >= 1) {
-        window.clearInterval(timer);
-        endTimer = window.setTimeout(() => setStep('folder'), 380);
-      }
-    }, 50);
-    return () => {
-      window.clearInterval(timer);
-      window.clearTimeout(endTimer);
-    };
-  }, [step]);
-
-  // Play the welcome chime once the setup screen is visible.
-  useEffect(() => {
-    const timer = window.setTimeout(() => {
-      if (bootPlayed.current) return;
-      bootPlayed.current = true;
-      playBoot();
-    }, 300);
-    return () => window.clearTimeout(timer);
-  }, [bootPlayed, playBoot]);
 
   useEffect(() => {
     let cancelled = false;
@@ -280,8 +228,6 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
     setStep('account');
   };
 
-  const bootStage =
-    [...BOOT_STAGES].reverse().find((entry) => bootProgress >= entry.at) ?? BOOT_STAGES[0];
   const defaultDir = system?.gameDir ?? null;
   const folderSummary = gamePath.trim() || defaultDir || 'Default app folder';
   const accountSummary = accountLabel;
@@ -345,47 +291,6 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
       </header>
 
       <main className="oc-setup-main">
-        {step === 'boot' ? (
-          <section key="boot" className="oc-setup-stage oc-setup-boot" aria-live="polite">
-            <div className="oc-setup-ring">
-              <svg viewBox="0 0 120 120" aria-hidden="true">
-                <circle className="oc-setup-ring-track" cx="60" cy="60" r={RING_RADIUS} />
-                <circle
-                  className="oc-setup-ring-fill"
-                  cx="60"
-                  cy="60"
-                  r={RING_RADIUS}
-                  strokeDasharray={RING_LENGTH}
-                  strokeDashoffset={RING_LENGTH * (1 - bootProgress / 100)}
-                />
-              </svg>
-              <span className="oc-setup-ring-logo">
-                <LogoMark size={38} />
-              </span>
-              <span className="oc-setup-ring-orbit" aria-hidden="true" />
-            </div>
-            <span className="oc-setup-eyebrow">
-              <Sparkles size={12} /> First-run setup
-            </span>
-            <h1>Setting up FLX Launcher</h1>
-            <p className="oc-setup-lede">
-              A clean start for your client. This takes only a few seconds.
-            </p>
-            <div className="oc-setup-progress">
-              <div className="oc-setup-progress-top">
-                <span>
-                  <strong>{bootStage.label}</strong>
-                  <small>{bootStage.note}</small>
-                </span>
-                <b>{bootProgress}%</b>
-              </div>
-              <div className="oc-setup-rail">
-                <i style={{ width: `${Math.max(3, bootProgress)}%` }} />
-              </div>
-            </div>
-          </section>
-        ) : null}
-
         {step === 'folder' ? (
           <section key="folder" className="oc-setup-stage">
             <span className="oc-setup-eyebrow">

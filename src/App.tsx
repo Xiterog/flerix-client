@@ -5,6 +5,7 @@ import { Topbar } from './components/Topbar';
 import { UpdateBanner } from './components/UpdateBanner';
 import { Toasts } from './components/Toasts';
 import { Onboarding, hasCompletedOnboarding } from './components/Onboarding';
+import { StartupIntro } from './components/StartupIntro';
 import { isDesktop, onboardingDone, syncPresence } from './lib/bridge';
 import { LOADER_LABEL } from './core/mods';
 import { artForVersion } from './core/versionArt';
@@ -176,15 +177,19 @@ function AppBody() {
 }
 
 export default function App() {
+  const [introDone, setIntroDone] = useState(false);
   return (
-    <AppProvider>
-      <LauncherProvider>
-        <InstallsProvider>
-          <SocialProvider>
-            <AppBody />
-          </SocialProvider>
-        </InstallsProvider>
-      </LauncherProvider>
-    </AppProvider>
+    <>
+      <AppProvider>
+        <LauncherProvider>
+          <InstallsProvider>
+            <SocialProvider>
+              <AppBody />
+            </SocialProvider>
+          </InstallsProvider>
+        </LauncherProvider>
+      </AppProvider>
+      {!introDone ? <StartupIntro onDone={() => setIntroDone(true)} /> : null}
+    </>
   );
 }

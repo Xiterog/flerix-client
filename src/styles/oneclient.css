@@ -5543,6 +5543,182 @@ html[data-theme='dark'] .oc-icon-btn.on {
 }
 
 /* ============================================================
+   LAUNCHER STARTUP INTRO
+   Light flare on black, then the FLX mark, then the brand name.
+   ============================================================ */
+
+.oc-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 700;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: #050605;
+  color: #ffffff;
+}
+.oc-intro::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 520px;
+  height: 520px;
+  max-width: 90vw;
+  max-height: 90vw;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(235, 255, 242, 0.09), rgba(235, 255, 242, 0.02) 42%, transparent 66%);
+  opacity: 0;
+  transition: opacity 0.7s ease;
+  pointer-events: none;
+}
+.oc-intro.phase-logo::before,
+.oc-intro.phase-brand::before,
+.oc-intro.phase-out::before {
+  opacity: 1;
+}
+.oc-intro.phase-out {
+  animation: ocIntroOut 0.6s ease forwards;
+  pointer-events: none;
+}
+@keyframes ocIntroOut {
+  to {
+    opacity: 0;
+  }
+}
+.oc-intro-flare {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 420px;
+  height: 1px;
+  transform: translate(-50%, -50%);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.1) 22%,
+    rgba(255, 255, 255, 0.85) 50%,
+    rgba(255, 255, 255, 0.1) 78%,
+    transparent 100%
+  );
+  opacity: 0;
+  animation: ocIntroStreak 0.7s ease-out both;
+  transition: opacity 0.6s ease, width 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+}
+.oc-intro-flare::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: #ffffff;
+  box-shadow:
+    0 0 12px 4px rgba(255, 255, 255, 0.92),
+    0 0 42px 14px rgba(220, 255, 235, 0.32);
+}
+@keyframes ocIntroStreak {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scaleX(0.04);
+  }
+  40% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0.65;
+    transform: translate(-50%, -50%) scaleX(1);
+  }
+}
+.oc-intro.phase-logo .oc-intro-flare {
+  width: 300px;
+  opacity: 0.45;
+}
+.oc-intro.phase-brand .oc-intro-flare,
+.oc-intro.phase-out .oc-intro-flare {
+  width: 240px;
+  opacity: 0.18;
+}
+.oc-intro-lockup {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  transition: transform 0.75s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.oc-intro.phase-brand .oc-intro-lockup,
+.oc-intro.phase-out .oc-intro-lockup {
+  transform: translateX(-96px);
+}
+.oc-intro-logo {
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  transform: scale(0.72);
+  filter: drop-shadow(0 0 26px rgba(235, 255, 242, 0.3));
+  transition: opacity 0.6s ease, transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.oc-intro-logo .logo-mark-img {
+  border-radius: 18px;
+  filter: brightness(1.4) contrast(1.05);
+  animation: none;
+}
+.oc-intro.phase-logo .oc-intro-logo,
+.oc-intro.phase-brand .oc-intro-logo,
+.oc-intro.phase-out .oc-intro-logo {
+  opacity: 1;
+  transform: none;
+}
+.oc-intro-word {
+  position: absolute;
+  left: 100%;
+  margin-left: 16px;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  white-space: nowrap;
+  font-family: var(--font-display);
+  font-size: 34px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  color: #ffffff;
+  opacity: 0;
+  transform: translateX(-8px);
+  transition: opacity 0.55s ease 0.08s, transform 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.08s;
+}
+.oc-intro-word em {
+  font-style: normal;
+  font-weight: 500;
+  color: #eef2ef;
+}
+.oc-intro.phase-brand .oc-intro-word,
+.oc-intro.phase-out .oc-intro-word {
+  opacity: 1;
+  transform: none;
+}
+@media (max-width: 520px) {
+  .oc-intro.phase-brand .oc-intro-lockup,
+  .oc-intro.phase-out .oc-intro-lockup {
+    transform: translateX(-78px);
+  }
+  .oc-intro-word {
+    font-size: 26px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .oc-intro {
+    display: none;
+  }
+}
+
+/* ============================================================
    ACCOUNT SIGN-IN
    Full-window account screen: Microsoft button, offline form,
    saved accounts and the creating animation.
