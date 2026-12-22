@@ -212,15 +212,6 @@ const SORTS = [
 
 type SortIndex = (typeof SORTS)[number]['value'];
 
-const FALLBACK_COLORS = [
-  '#2c7a68',
-  '#2c5f9e',
-  '#7650a3',
-  '#a53f3f',
-  '#a36c2c',
-  '#4358a8',
-  '#62713c',
-];
 
 const compact = (value: number): string => {
   if (value >= 1_000_000) return `${(value / 1_000_000).toFixed(1)}M`;
@@ -239,13 +230,6 @@ function errorText(error: unknown): string {
   return error instanceof Error ? error.message : 'The request did not finish.';
 }
 
-function hexFrom(value: number | null | undefined, index: number): string {
-  if (typeof value === 'number' && Number.isFinite(value)) {
-    return `#${(value & 0xffffff).toString(16).padStart(6, '0')}`;
-  }
-  return FALLBACK_COLORS[index % FALLBACK_COLORS.length];
-}
-
 function mixHex(from: string, to: string, weight: number): string {
   const parse = (hex: string) => {
     const clean = hex.replace('#', '');
@@ -261,11 +245,14 @@ function mixHex(from: string, to: string, weight: number): string {
   return `#${channel(0)}${channel(1)}${channel(2)}`;
 }
 
-function trendStyle(hit: ModrinthHit, index: number): CSSProperties {
-  const base = hexFrom(hit.color, index);
+const TREND_SHADES = ['#3cdf65', '#2bb85a', '#48b86a', '#1f9e4c'];
+
+function trendStyle(_hit: ModrinthHit, index: number): CSSProperties {
+  // Keep the carousel in the launcher theme: green shades, never blue.
+  const base = TREND_SHADES[index % TREND_SHADES.length];
   return {
-    '--trend-a': mixHex(base, '#12141a', 0.58),
-    '--trend-b': mixHex(base, '#090a0d', 0.2),
+    '--trend-a': mixHex(base, '#101814', 0.34),
+    '--trend-b': mixHex(base, '#090d0b', 0.08),
   } as CSSProperties;
 }
 

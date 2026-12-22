@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { ClientMenu } from './components/ClientMenu';
+import { Sidebar } from './components/Sidebar';
 import { Topbar } from './components/Topbar';
 import { UpdateBanner } from './components/UpdateBanner';
 import { Toasts } from './components/Toasts';
@@ -108,8 +109,10 @@ function Shell() {
         <div className="oc-ambience-grain" />
       </div>
       <div className="oc-shell">
-        <Topbar />
-        <main className="oc-main">
+        <Sidebar />
+        <div className="oc-workspace">
+          <Topbar />
+          <main className="oc-main">
           <div className="oc-page page-inner" key={location.pathname}>
             <Routes>
               <Route path="/" element={<Home />} />
@@ -130,8 +133,9 @@ function Shell() {
               <Route path="/settings" element={<SettingsPage />} />
               <Route path="*" element={<Home />} />
             </Routes>
-          </div>
-        </main>
+            </div>
+          </main>
+        </div>
       </div>
       <ClientMenu open={clientMenuOpen} onClose={() => setClientMenuOpen(false)} />
       <UpdateBanner />

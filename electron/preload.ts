@@ -20,7 +20,7 @@ import type {
 const api: FlxHost = {
   isDesktop: true,
   platform: process.platform,
-  version: '1.2.2',
+  version: '1.2.3',
 
   window: {
     minimize: () => ipcRenderer.send('window:minimize'),

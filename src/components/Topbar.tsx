@@ -23,7 +23,6 @@ import {
   Users,
   X,
 } from 'lucide-react';
-import { LogoMark } from './Logo';
 import { SkinHead } from './SkinViewer';
 import { isDesktop, openExternal, windowAction } from '../lib/bridge';
 import { openGameFolder, openLauncherFolder } from '../lib/folders';
@@ -32,35 +31,6 @@ import { useApp } from '../state/app';
 import { useSocial, type Friend } from '../state/social';
 
 type Panel = 'friends' | 'notifications' | 'account' | null;
-
-const NAV = [
-  { to: '/', label: 'Home', match: (path: string) => path === '/' },
-  { to: '/play', label: 'Play', match: (path: string) => path.startsWith('/play') },
-  { to: '/cosmetics', label: 'Cosmetics', match: (path: string) => path.startsWith('/cosmetics') },
-  {
-    to: '/skins',
-    label: 'Skins',
-    match: (path: string) => path.startsWith('/skins') || path.startsWith('/wardrobe'),
-  },
-  {
-    to: '/mods',
-    label: 'Mods',
-    match: (path: string) =>
-      path.startsWith('/browse') ||
-      path.startsWith('/mods') ||
-      path.startsWith('/modpacks') ||
-      path.startsWith('/resource-packs') ||
-      path.startsWith('/shaders') ||
-      path.startsWith('/versions'),
-  },
-  { to: '/accounts', label: 'Accounts', match: (path: string) => path.startsWith('/accounts') },
-  {
-    to: '/settings',
-    label: 'Settings',
-    match: (path: string) =>
-      path.startsWith('/settings') || path.startsWith('/hud') || path.startsWith('/about'),
-  },
-];
 
 export function Topbar() {
   const location = useLocation();
@@ -90,14 +60,6 @@ export function Topbar() {
   const [chatError, setChatError] = useState<string | null>(null);
   const [chatOnline, setChatOnline] = useState<boolean | null>(null);
   const rootRef = useRef<HTMLDivElement>(null);
-  const navRef = useRef<HTMLElement>(null);
-
-  // On narrow windows the navigation scrolls horizontally: keep the active
-  // section in view when the route changes.
-  useEffect(() => {
-    const active = navRef.current?.querySelector<HTMLElement>('.oc-nav-link.on');
-    active?.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
-  }, [location.pathname]);
 
   const myUuid = (activeAccount?.uuid ?? '').replace(/-/g, '').toLowerCase();
   const chatKey = chatFriend ? chatFriend.uuid.replace(/-/g, '').toLowerCase() : '';
@@ -224,27 +186,7 @@ export function Topbar() {
 
   return (
     <header className="oc-topbar" ref={rootRef}>
-      <Link to="/" className="oc-brand" aria-label="FLX Client home">
-        <span className="oc-brand-mark">
-          <LogoMark size={28} />
-        </span>
-        <span className="oc-brand-text">
-          FLX <b>CLIENT</b>
-        </span>
-      </Link>
-
-      <nav className="oc-nav" aria-label="Main" ref={navRef}>
-        {NAV.map((item) => (
-          <Link
-            key={item.label}
-            to={item.to}
-            className={`oc-nav-link${item.match(location.pathname) ? ' on' : ''}`}
-            aria-current={item.match(location.pathname) ? 'page' : undefined}
-          >
-            {item.label}
-          </Link>
-        ))}
-      </nav>
+      <div className="oc-topbar-drag" aria-hidden="true" />
 
       <div className="oc-actions">
         <div className="oc-pop-anchor">
@@ -524,6 +466,7 @@ export function Topbar() {
                 <Users size={15} />
               )}
             </span>
+            <span className="oc-account-name">{activeAccount?.name ?? 'Sign in'}</span>
             <span className="oc-account-status" aria-hidden="true" />
           </button>
           {panel === 'account' ? (

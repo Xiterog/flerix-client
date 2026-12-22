@@ -131,7 +131,7 @@ export function launchReplacements(context: LaunchArgumentContext): Record<strin
     version_type: 'release',
     natives_directory: context.nativesDir,
     launcher_name: 'flerix',
-    launcher_version: '1.2.2',
+    launcher_version: '1.2.3',
     classpath: context.classpath.join(path.delimiter),
     classpath_separator: path.delimiter,
     library_directory: context.librariesDir,
