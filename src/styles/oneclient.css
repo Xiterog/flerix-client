@@ -5541,3 +5541,478 @@ html[data-theme='dark'] .oc-icon-btn.on {
     padding-top: 10px;
   }
 }
+
+/* ============================================================
+   ACCOUNT SIGN-IN
+   Full-window account screen: Microsoft button, offline form,
+   saved accounts and the creating animation.
+   ============================================================ */
+
+.oc-auth {
+  position: fixed;
+  inset: 0;
+  z-index: 610;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  color: #f2f4f3;
+  background: #080a09;
+  animation: ocSetupFade 0.45s ease both;
+}
+.oc-auth-backdrop {
+  position: absolute;
+  inset: -60px;
+  background-size: cover;
+  background-position: center;
+  filter: blur(18px) brightness(0.68) saturate(1.08);
+  transform: scale(1.08);
+  transition: filter 0.5s ease, transform 0.5s ease;
+  animation: ocAuthDrift 34s ease-in-out infinite alternate;
+}
+.oc-auth.is-creating .oc-auth-backdrop {
+  filter: blur(30px) brightness(0.52) saturate(1);
+  transform: scale(1.12);
+}
+@keyframes ocAuthDrift {
+  from {
+    transform: scale(1.08) translate3d(-1%, -0.6%, 0);
+  }
+  to {
+    transform: scale(1.12) translate3d(1%, 0.8%, 0);
+  }
+}
+.oc-auth-shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(900px 600px at 50% 46%, rgba(6, 9, 8, 0.04), rgba(4, 6, 5, 0.56) 80%),
+    linear-gradient(180deg, rgba(5, 7, 6, 0.26), rgba(5, 7, 6, 0.52));
+}
+.oc-auth-top {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px;
+  -webkit-app-region: drag;
+}
+.oc-auth-top button {
+  -webkit-app-region: no-drag;
+}
+.oc-auth-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 11px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #b8c0bc;
+  font-size: 12px;
+  font-weight: 500;
+  transition: background 0.2s, color 0.2s;
+}
+.oc-auth-back:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+}
+.oc-auth-win {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.oc-auth-win button {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  color: #c4cac7;
+  transition: background 0.18s, color 0.18s;
+}
+.oc-auth-win button:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+}
+.oc-auth-win button.close:hover {
+  background: #e5484d;
+  color: #fff;
+}
+.oc-auth-main {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 18px 30px;
+}
+.oc-auth-card {
+  width: min(420px, 100%);
+  padding: 26px 28px 22px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  border-radius: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.055);
+  background: linear-gradient(180deg, rgba(19, 22, 20, 0.96), rgba(14, 16, 15, 0.97));
+  box-shadow: 0 40px 90px -36px rgba(0, 0, 0, 0.95), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  backdrop-filter: blur(18px);
+  animation: ocAuthCardIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes ocAuthCardIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.oc-auth-logo {
+  width: 58px;
+  height: 58px;
+  display: grid;
+  place-items: center;
+  border-radius: 16px;
+  overflow: hidden;
+  background: linear-gradient(150deg, #1b2220, #0a0d0c);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow: 0 16px 34px -22px rgba(0, 0, 0, 0.95), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+.oc-auth-logo .logo-mark-img {
+  border-radius: 0;
+  filter: brightness(1.35) contrast(1.05);
+}
+.oc-auth-title {
+  margin-top: 12px;
+  font-family: var(--font-display);
+  font-size: 27px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  color: #ffffff;
+}
+.oc-auth-sub {
+  margin-top: 6px;
+  font-size: 12px;
+  color: #8d9691;
+}
+.oc-auth-ms {
+  width: 100%;
+  height: 46px;
+  margin-top: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border-radius: 10px;
+  border: 1px solid #ffffff;
+  background: #ffffff;
+  color: #111514;
+  font-family: var(--font-display);
+  font-size: 13.5px;
+  font-weight: 600;
+  transition: filter 0.2s, transform 0.18s;
+}
+.oc-auth-ms:hover:not(:disabled) {
+  filter: brightness(0.94);
+  transform: translateY(-1px);
+}
+.oc-auth-ms:disabled {
+  opacity: 0.65;
+  cursor: default;
+}
+.oc-auth-error {
+  width: 100%;
+  margin-top: 10px;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: #ff9d9d;
+  text-align: left;
+}
+.oc-auth-divider {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 20px 0 14px;
+}
+.oc-auth-divider::before,
+.oc-auth-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.09);
+}
+.oc-auth-divider span {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  color: #707873;
+  white-space: nowrap;
+}
+.oc-auth-form {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.oc-auth-input {
+  width: 100%;
+  height: 44px;
+  padding: 0 14px;
+  border-radius: 9px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  background: #161918;
+  color: #f1f4f2;
+  font-size: 13px;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+}
+.oc-auth-input::placeholder {
+  color: #676f6a;
+}
+.oc-auth-input:focus {
+  border-color: rgba(53, 208, 111, 0.6);
+  background: #181c1a;
+  box-shadow: 0 0 0 3px rgba(53, 208, 111, 0.12);
+}
+.oc-auth-submit {
+  width: 100%;
+  height: 44px;
+  margin-top: 2px;
+  border-radius: 9px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: linear-gradient(180deg, #3ddc78, #2fbf64);
+  color: #ffffff;
+  font-family: var(--font-display);
+  font-size: 13.5px;
+  font-weight: 700;
+  box-shadow: 0 14px 28px -16px rgba(53, 208, 111, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  transition: filter 0.2s, transform 0.18s;
+}
+.oc-auth-submit:hover {
+  filter: brightness(1.07);
+  transform: translateY(-1px);
+}
+.oc-auth-switch {
+  margin-top: 16px;
+  padding: 2px 4px;
+  border: 0;
+  background: none;
+  font-size: 11.5px;
+  color: #89918c;
+}
+.oc-auth-switch u {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  color: #d3d9d5;
+}
+.oc-auth-switch:hover u {
+  color: #fff;
+}
+.oc-auth-device {
+  width: 100%;
+  margin-top: 16px;
+  padding: 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: #141716;
+  text-align: left;
+}
+.oc-auth-device-note {
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: #9aa39e;
+}
+.oc-auth-device-note .mono {
+  color: #e6ebe8;
+}
+.oc-auth-code-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+}
+.oc-auth-code {
+  font-family: var(--font-mono);
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: #fff;
+}
+.oc-auth-mini {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 28px;
+  padding: 0 9px;
+  border-radius: 7px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.05);
+  color: #cdd4d0;
+  font-size: 11px;
+  font-weight: 500;
+  transition: background 0.2s, color 0.2s;
+}
+.oc-auth-mini:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+}
+.oc-auth-device-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+.oc-auth-waiting {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-right: auto;
+  font-size: 11px;
+  color: #7fdc9c;
+}
+.oc-auth-accounts {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  max-height: 190px;
+  overflow-y: auto;
+}
+.oc-auth-account {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 11px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: #161918;
+  color: #e8ecea;
+  text-align: left;
+  transition: border-color 0.2s, background 0.2s;
+}
+.oc-auth-account:hover {
+  border-color: rgba(255, 255, 255, 0.14);
+}
+.oc-auth-account.on {
+  border-color: rgba(53, 208, 111, 0.55);
+  background: rgba(53, 208, 111, 0.08);
+}
+.oc-auth-account-ava {
+  width: 34px;
+  height: 34px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+  background: linear-gradient(150deg, #222a26, #121614);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: #dfe5e1;
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 700;
+}
+.oc-auth-account-copy {
+  flex: 1;
+  min-width: 0;
+}
+.oc-auth-account-copy strong {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #fff;
+}
+.oc-auth-account-copy small {
+  display: block;
+  margin-top: 2px;
+  font-size: 10.5px;
+  color: #838d87;
+}
+.oc-auth-account svg {
+  color: #46d57e;
+}
+.oc-auth-creating {
+  width: min(310px, 100%);
+  padding: 26px 24px 24px;
+  border-radius: 14px;
+  animation: ocAuthCreateIn 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes ocAuthCreateIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.oc-auth-creating .oc-auth-logo {
+  width: 48px;
+  height: 48px;
+  border-radius: 13px;
+}
+.oc-auth-creating h1 {
+  margin-top: 12px;
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #fff;
+}
+.oc-auth-creating p {
+  margin-top: 5px;
+  font-size: 10.5px;
+  color: #858d88;
+}
+.oc-auth-progress {
+  width: 128px;
+  height: 4px;
+  margin-top: 14px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+.oc-auth-progress i {
+  position: relative;
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #2fbf64, #46e585);
+  box-shadow: 0 0 12px rgba(53, 208, 111, 0.75);
+  transition: width 0.12s linear;
+  overflow: hidden;
+}
+.oc-auth-progress i::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+  transform: translateX(-100%);
+  animation: ocAuthShimmer 1.1s linear infinite;
+}
+@keyframes ocAuthShimmer {
+  to {
+    transform: translateX(100%);
+  }
+}
+.oc-auth button:focus-visible,
+.oc-auth input:focus-visible {
+  outline: 2px solid rgba(70, 213, 126, 0.85);
+  outline-offset: 2px;
+}
+@media (max-width: 480px) {
+  .oc-auth-card {
+    padding: 24px 20px 20px;
+  }
+}

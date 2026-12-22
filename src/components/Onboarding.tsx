@@ -1,39 +1,24 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
-  ArrowLeft,
   ArrowRight,
   Check,
-  Copy,
   FolderOpen,
   HardDrive,
-  LoaderCircle,
-  LogIn,
-  ShieldCheck,
   Sparkles,
-  UserRound,
   Volume2,
   VolumeX,
 } from 'lucide-react';
 import { LogoMark } from './Logo';
+import { AuthScreen } from './AuthScreen';
 import {
-  beginMicrosoftSignIn,
   chooseFolder,
   completeOnboarding,
   isDesktop,
   listGameDrives,
-  openExternal,
-  persistToken,
-  pollMicrosoftSignIn,
   systemInfo,
-  type DeviceCodePoll,
-  type DeviceCodeStart,
   type SystemInfo,
 } from '../lib/bridge';
-import { useCopy } from './ui';
-import { uid } from '../lib/format';
-import { offlineUuid } from '../lib/md5';
 import { APP_VERSION } from '../core/version';
-import type { Account } from '../core/types';
 import { useApp } from '../state/app';
 
 export const ONBOARDING_KEY = 'flx.onboarding.v1';
@@ -48,7 +33,6 @@ export function hasCompletedOnboarding(): boolean {
 }
 
 type Step = 'boot' | 'folder' | 'account' | 'done';
-type SignInMethod = 'microsoft' | 'offline';
 
 const BOOT_STAGES = [
   { at: 0, label: 'Preparing workspace', note: 'Setting up the FLX launcher' },
@@ -179,9 +163,8 @@ function useSetupSound() {
 }
 
 export function Onboarding({ onDone }: { onDone: () => void }) {
-  const { state, settings, updateSettings, addAccount, setActiveAccount } = useApp();
+  const { settings, updateSettings } = useApp();
   const { muted, setMuted, bootPlayed, playBoot, playClick, playSuccess } = useSetupSound();
-  const [copy, copied] = useCopy();
 
   const [step, setStep] = useState<Step>('boot');
   const [bootProgress, setBootProgress] = useState(0);
@@ -193,14 +176,7 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
   const [folderNote, setFolderNote] = useState<string | null>(null);
   const [system, setSystem] = useState<SystemInfo | null>(null);
   const [drives, setDrives] = useState<string[]>([]);
-
-  const [method, setMethod] = useState<SignInMethod | null>(null);
-  const [offlineName, setOfflineName] = useState('Player');
-  const [offlineError, setOfflineError] = useState<string | null>(null);
-  const [device, setDevice] = useState<DeviceCodeStart | null>(null);
-  const [authState, setAuthState] = useState<'idle' | 'starting' | 'waiting' | 'error'>('idle');
-  const [authError, setAuthError] = useState<string | null>(null);
-  const [signedInName, setSignedInName] = useState<string | null>(null);
+  const [accountLabel, setAccountLabel] = useState('Player · Offline');
   const finishedRef = useRef(false);
 
   // Each step starts at the top of the setup screen.
@@ -254,75 +230,6 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
     };
   }, []);
 
-  // Open the Microsoft approval page as soon as a device code exists.
-  useEffect(() => {
-    if (!device) return;
-    void openExternal(device.verificationUri);
-  }, [device]);
-
-  // Poll the official Microsoft device-code flow.
-  useEffect(() => {
-    if (!device || method !== 'microsoft') return;
-    let cancelled = false;
-    let timer = 0;
-    const deadline = Date.now() + device.expiresIn * 1000;
-
-    const poll = async () => {
-      if (cancelled) return;
-      if (Date.now() > deadline) {
-        setAuthState('error');
-        setAuthError('That code expired before it was used. Start the sign-in again.');
-        setDevice(null);
-        return;
-      }
-      let result: DeviceCodePoll;
-      try {
-        result = await pollMicrosoftSignIn(device.deviceCode, device.intervalSeconds);
-      } catch {
-        if (!cancelled) {
-          timer = window.setTimeout(poll, Math.max(3, device.intervalSeconds) * 1000);
-        }
-        return;
-      }
-      if (cancelled) return;
-      if (result.state === 'pending') {
-        timer = window.setTimeout(poll, Math.max(3, device.intervalSeconds) * 1000);
-        return;
-      }
-      if (result.state === 'error') {
-        setAuthState('error');
-        setAuthError(result.message);
-        return;
-      }
-
-      const account: Account = {
-        id: uid('acc'),
-        kind: 'microsoft',
-        name: result.name,
-        uuid: result.uuid,
-        addedAt: new Date().toISOString(),
-        lastUsedAt: new Date().toISOString(),
-        skinId: state.skins[0]?.id ?? null,
-      };
-      addAccount(account);
-      await persistToken(account.id, {
-        accessToken: result.accessToken,
-        expiresAt: result.expiresAt,
-        refreshToken: result.refreshToken,
-      });
-      if (cancelled) return;
-      setSignedInName(result.name);
-      setAuthState('idle');
-      setDevice(null);
-    };
-
-    timer = window.setTimeout(poll, Math.max(3, device.intervalSeconds) * 1000);
-    return () => {
-      cancelled = true;
-      window.clearTimeout(timer);
-    };
-  }, [device, method, addAccount, state.skins]);
-
   // Confirmation animation, then open Home.
   const finish = useCallback(async () => {
     if (finishedRef.current) return;
@@ -373,93 +280,30 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
     setStep('account');
   };
 
-  const startMicrosoft = async () => {
-    setMethod('microsoft');
-    setAuthError(null);
-    setSignedInName(null);
-    setDevice(null);
-    if (!isDesktop) {
-      setAuthState('error');
-      setAuthError(
-        'Microsoft sign-in runs in the Windows desktop app. In this browser preview, choose Play offline.',
-      );
-      return;
-    }
-    setAuthState('starting');
-    const result = await beginMicrosoftSignIn();
-    if (!result.ok) {
-      setAuthState('error');
-      setAuthError(result.error);
-      return;
-    }
-    setDevice(result.start);
-    setAuthState('waiting');
-  };
-
-  const chooseMethod = (next: SignInMethod) => {
-    playClick();
-    setOfflineError(null);
-    if (next === 'offline') {
-      setMethod('offline');
-      setDevice(null);
-      setAuthState('idle');
-      setAuthError(null);
-      return;
-    }
-    if (method === 'microsoft' && signedInName) return;
-    void startMicrosoft();
-  };
-
-  const continueAccount = () => {
-    if (method === 'microsoft') {
-      if (!signedInName) return;
-      playClick();
-      setStep('done');
-      return;
-    }
-    if (method === 'offline') {
-      const name = offlineName.trim();
-      if (!/^[A-Za-z0-9_]{3,16}$/.test(name)) {
-        setOfflineError('Use 3–16 letters, numbers or underscores.');
-        return;
-      }
-      const existing = state.accounts.find(
-        (account) => account.kind === 'offline' && account.name.toLowerCase() === name.toLowerCase(),
-      );
-      if (existing) {
-        setActiveAccount(existing.id);
-      } else {
-        addAccount({
-          id: uid('acc'),
-          kind: 'offline',
-          name,
-          uuid: offlineUuid(name),
-          addedAt: new Date().toISOString(),
-          lastUsedAt: new Date().toISOString(),
-          skinId: state.skins[0]?.id ?? null,
-        });
-      }
-      setOfflineError(null);
-      playClick();
-      setStep('done');
-    }
-  };
-
   const bootStage =
     [...BOOT_STAGES].reverse().find((entry) => bootProgress >= entry.at) ?? BOOT_STAGES[0];
   const defaultDir = system?.gameDir ?? null;
   const folderSummary = gamePath.trim() || defaultDir || 'Default app folder';
-  const accountSummary =
-    method === 'microsoft'
-      ? `${signedInName ?? 'Microsoft account'} · Microsoft`
-      : `${offlineName.trim() || 'Player'} · Offline`;
+  const accountSummary = accountLabel;
   const steps: Array<{ label: string; active: boolean; done: boolean }> = [
     { label: 'Install', active: step === 'folder', done: step === 'account' || step === 'done' },
     { label: 'Account', active: step === 'account', done: step === 'done' },
     { label: 'Ready', active: step === 'done', done: false },
   ];
-  const canContinueAccount =
-    method === 'microsoft' ? Boolean(signedInName) : method === 'offline' && offlineName.trim().length > 0;
+  if (step === 'account') {
+    return (
+      <AuthScreen
+        onBack={() => {
+          playClick();
+          setStep('folder');
+        }}
+        onComplete={(label) => {
+          setAccountLabel(label);
+          setStep('done');
+        }}
+      />
+    );
+  }
 
   return (
     <div className="oc-setup" data-step={step} ref={setupRef}>
@@ -631,179 +475,6 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
 
             <div className="oc-setup-actions">
               <button type="button" className="oc-blue-btn lg" onClick={continueFolder}>
-                Continue <ArrowRight size={15} />
-              </button>
-            </div>
-          </section>
-        ) : null}
-
-        {step === 'account' ? (
-          <section key="account" className="oc-setup-stage">
-            <span className="oc-setup-eyebrow">
-              <ShieldCheck size={12} /> Step 2 of 3
-            </span>
-            <h1>How do you want to play?</h1>
-            <p className="oc-setup-lede">
-              Sign in with Microsoft for online play, or start offline for local testing.
-            </p>
-
-            <div className="oc-setup-methods" role="radiogroup" aria-label="Account type">
-              <button
-                type="button"
-                role="radio"
-                aria-checked={method === 'microsoft'}
-                className={`oc-setup-method${method === 'microsoft' ? ' on' : ''}`}
-                onClick={() => chooseMethod('microsoft')}
-              >
-                <span className="oc-setup-method-ico">
-                  <LogIn size={20} />
-                </span>
-                <span className="oc-setup-method-copy">
-                  <strong>Microsoft account</strong>
-                  <small>Official sign-in for licensed Minecraft: Java Edition.</small>
-                </span>
-                <span className="oc-setup-method-check">{method === 'microsoft' ? <Check size={13} /> : null}</span>
-              </button>
-              <button
-                type="button"
-                role="radio"
-                aria-checked={method === 'offline'}
-                className={`oc-setup-method${method === 'offline' ? ' on' : ''}`}
-                onClick={() => chooseMethod('offline')}
-              >
-                <span className="oc-setup-method-ico">
-                  <UserRound size={20} />
-                </span>
-                <span className="oc-setup-method-copy">
-                  <strong>Play offline</strong>
-                  <small>A local profile for single-player and testing. No internet needed.</small>
-                </span>
-                <span className="oc-setup-method-check">{method === 'offline' ? <Check size={13} /> : null}</span>
-              </button>
-            </div>
-
-            {method === 'microsoft' ? (
-              <div className="oc-setup-panel oc-setup-account-panel">
-                {signedInName ? (
-                  <div className="oc-setup-signed">
-                    <span className="oc-setup-signed-ico">
-                      <Check size={18} />
-                    </span>
-                    <div>
-                      <strong>Signed in as {signedInName}</strong>
-                      <span>Your login token is stored encrypted by the Windows host.</span>
-                    </div>
-                  </div>
-                ) : device ? (
-                  <>
-                    <p className="oc-setup-hint">
-                      Open <span className="mono">{device.verificationUri.replace('https://', '')}</span> and enter this code:
-                    </p>
-                    <div className="oc-setup-code-row">
-                      <span className="oc-setup-code">{device.userCode}</span>
-                      <button type="button" className="oc-ghost-btn sm" onClick={() => copy(device.userCode)}>
-                        {copied ? <Check size={12} /> : <Copy size={12} />}
-                        {copied ? 'Copied' : 'Copy code'}
-                      </button>
-                    </div>
-                    <div className="oc-setup-device-row">
-                      <span className="oc-setup-waiting">
-                        <LoaderCircle size={14} className="spin" /> Waiting for approval…
-                      </span>
-                      <button
-                        type="button"
-                        className="oc-ghost-btn sm"
-                        onClick={() => void openExternal(device.verificationUri)}
-                      >
-                        Open sign-in page
-                      </button>
-                      <button
-                        type="button"
-                        className="oc-ghost-btn sm"
-                        onClick={() => {
-                          setDevice(null);
-                          setAuthState('idle');
-                        }}
-                      >
-                        Cancel
-                      </button>
-                    </div>
-                    {authState === 'error' && authError ? (
-                      <p className="oc-setup-error">{authError}</p>
-                    ) : null}
-                  </>
-                ) : authState === 'starting' ? (
-                  <span className="oc-setup-waiting">
-                    <LoaderCircle size={14} className="spin" /> Starting Microsoft sign-in…
-                  </span>
-                ) : (
-                  <>
-                    {(authState === 'error' || authError) && authError ? (
-                      <p className="oc-setup-error">{authError}</p>
-                    ) : (
-                      <p className="oc-setup-hint">
-                        A short code will open on microsoft.com. Approve it on the account that owns Minecraft.
-                      </p>
-                    )}
-                    {isDesktop ? (
-                      <button
-                        type="button"
-                        className="oc-blue-btn sm"
-                        onClick={() => void startMicrosoft()}
-                      >
-                        <LogIn size={13} /> {authState === 'error' ? 'Try again' : 'Start Microsoft sign-in'}
-                      </button>
-                    ) : null}
-                  </>
-                )}
-              </div>
-            ) : null}
-
-            {method === 'offline' ? (
-              <div className="oc-setup-panel oc-setup-account-panel">
-                <label className="oc-setup-field">
-                  <span>Player name</span>
-                  <div className="oc-setup-path">
-                    <UserRound size={16} />
-                    <input
-                      value={offlineName}
-                      onChange={(event) => {
-                        setOfflineName(event.target.value);
-                        setOfflineError(null);
-                      }}
-                      placeholder="Player name"
-                      maxLength={16}
-                      spellCheck={false}
-                      aria-label="Offline player name"
-                    />
-                  </div>
-                </label>
-                <p className="oc-setup-hint">
-                  3–16 letters, numbers or underscores. Offline mode works for single-player and local testing.
-                </p>
-                {offlineError ? <p className="oc-setup-error">{offlineError}</p> : null}
-              </div>
-            ) : null}
-
-            <div className="oc-setup-actions">
-              <button
-                type="button"
-                className="oc-ghost-btn"
-                onClick={() => {
-                  playClick();
-                  setDevice(null);
-                  setAuthState('idle');
-                  setStep('folder');
-                }}
-              >
-                <ArrowLeft size={14} /> Back
-              </button>
-              <button
-                type="button"
-                className="oc-blue-btn lg"
-                onClick={continueAccount}
-                disabled={!canContinueAccount}
-              >
                 Continue <ArrowRight size={15} />
               </button>
             </div>

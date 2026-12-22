@@ -10,12 +10,12 @@ if [ -z "${GH_TOKEN:-}" ]; then
   exit 1
 fi
 
-PAYLOAD_FILE="$ROOT/artifacts/release-payload-118.json"
-TAG="v1.1.8"
+PAYLOAD_FILE="$ROOT/artifacts/release-payload-119.json"
+TAG="v1.1.9"
 OWNER="Xiterog"
 REPO="flerix-client"
 ASSETS=(
-  "$ROOT/release/FLERIX-CLIENT-1.1.8-x64.exe"
+  "$ROOT/release/FLERIX-CLIENT-1.1.9-x64.exe"
   "$ROOT/release/latest.yml"
 )
 
