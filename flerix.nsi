@@ -32,22 +32,22 @@
 !define UI_H 540
 
 ; HTML hex colours (SetCtlColors converts RGB to the native colour order).
-!define COL_MAIN "0x050811"
-!define COL_SIDEBAR "0x070B16"
-!define COL_TEXT "0xF3F7FF"
-!define COL_MUTED "0x98A7C2"
-!define COL_DIM "0x6D7C99"
-!define COL_STEP_DONE "0xC7D5EE"
-!define COL_STEP_PENDING "0x52627F"
-!define COL_ACCENT "0x3B76FF"
-!define COL_ROW "0x0E1526"
-!define COL_FIELD "0x080D1A"
-!define COL_DARK_BTN "0x0C1220"
-!define COL_LINK "0xDCE6FA"
-!define COL_BACK "0xA9B7D2"
-!define COL_CHK_TEXT "0xC6D2E8"
-!define COL_SMALL "0x7C8CA8"
-!define COL_STATUS "0x8B9BB8"
+!define COL_MAIN "0x090D0B"
+!define COL_SIDEBAR "0x0C110E"
+!define COL_TEXT "0xF5F8F6"
+!define COL_MUTED "0x95A89C"
+!define COL_DIM "0x73877A"
+!define COL_STEP_DONE "0xC9EBD3"
+!define COL_STEP_PENDING "0x5C7263"
+!define COL_ACCENT "0x3CDF65"
+!define COL_ROW "0x161E19"
+!define COL_FIELD "0x0C110F"
+!define COL_DARK_BTN "0x121A16"
+!define COL_LINK "0xDFF7E5"
+!define COL_BACK "0xAEBFB4"
+!define COL_CHK_TEXT "0xC8D9CD"
+!define COL_SMALL "0x7C8F83"
+!define COL_STATUS "0x8B9C90"
 !define COL_ERROR "0xFF9D9D"
 
 ; Real, public documents linked from the Terms & Privacy page.
@@ -555,12 +555,12 @@ Function InstallPage
 
   !insertmacro FlxText $R8 ${ST_TOPLEFT} 332 192 500 40 "Installing FLX CLIENT" $HFontTitle ${COL_TEXT} ${COL_MAIN}
 
-  ; Native, unthemed progress bar so the blue fill colour is respected.
+  ; Native, unthemed progress bar so the green fill colour is respected.
   nsDialogs::CreateControl "msctls_progress32" 0x54000001 0 332 258 450 6 ""
   Pop $ProgressBar
   System::Call 'uxtheme::SetWindowTheme(p $ProgressBar, w "", w "")'
-  SendMessage $ProgressBar 0x0409 0 0xFF763B
-  SendMessage $ProgressBar 0x0401 0 0x2E1C14
+  SendMessage $ProgressBar 0x0409 0 0x65DF3C
+  SendMessage $ProgressBar 0x0401 0 0x1E2B24
   SendMessage $ProgressBar 0x0406 0 100
   SendMessage $ProgressBar 0x0402 0 0
 

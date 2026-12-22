@@ -19,23 +19,23 @@ export const W = 840;
 export const H = 540;
 export const SIDEBAR_W = 272;
 
-/** Palette shared with flerix.nsi and the launcher: deep navy, blue accent. */
+/** Palette shared with flerix.nsi and the launcher: near-black, green accent. */
 export const PALETTE = {
-  main: [5, 8, 17],            // 050811 launcher void
-  sidebar: [7, 11, 22],        // 070B16 launcher background
-  divider: [26, 37, 64],       // 1A2540
-  accent: [59, 118, 255],      // 3B76FF launcher blue
-  accentEdge: [110, 155, 255], // 6E9BFF
-  dotPending: [46, 58, 82],    // 2E3A52
-  card: [11, 17, 32],          // 0B1120
-  row: [14, 21, 38],           // 0E1526
-  border: [27, 39, 64],        // 1B2740
-  field: [8, 13, 26],          // 080D1A
-  darkBtn: [12, 18, 32],       // 0C1220
-  darkBtnBorder: [37, 51, 82], // 253352
-  track: [20, 28, 46],         // 141C2E
-  checkBlue: [59, 118, 255],   // 3B76FF
-  checkEdge: [26, 36, 31],     // 1A241F
+  main: [9, 13, 11],             // 090D0B launcher void
+  sidebar: [12, 17, 14],         // 0C110E launcher background
+  divider: [30, 42, 36],         // 1E2A24
+  accent: [60, 223, 101],        // 3CDF65 launcher green
+  accentEdge: [115, 232, 144],   // 73E890
+  dotPending: [46, 58, 52],      // 2E3A34
+  card: [18, 26, 21],            // 121A15
+  row: [22, 30, 25],             // 161E19
+  border: [30, 43, 36],          // 1E2B24
+  field: [12, 17, 15],           // 0C110F
+  darkBtn: [18, 26, 22],         // 121A16
+  darkBtnBorder: [40, 55, 47],   // 28372F
+  track: [24, 34, 28],           // 18221C
+  checkAccent: [60, 223, 101],   // 3CDF65
+  checkEdge: [26, 36, 31],       // 1A241F
   white: [255, 255, 255],
 };
 
@@ -298,7 +298,7 @@ function drawSidebar(canvas, activeIndex) {
     const color = index <= activeIndex ? PALETTE.accent : PALETTE.dotPending;
     canvas.circle(34, cy, index === activeIndex ? 4.6 : 4, color);
     if (index === activeIndex) {
-      canvas.ring(34, cy, 7.5, 1, [38, 62, 112]);
+      canvas.ring(34, cy, 7.5, 1, [40, 62, 50]);
     }
   });
 }
@@ -308,15 +308,15 @@ function drawSidebar(canvas, activeIndex) {
  * in the dark behind the setup pages. Dark ink only, so text stays readable.
  */
 function drawFigure(canvas) {
-  const hair = [22, 37, 62];
-  const hairLight = [31, 52, 86];
-  const hairDark = [15, 25, 44];
+  const hair = [26, 36, 30];
+  const hairLight = [36, 48, 40];
+  const hairDark = [18, 25, 21];
   const skin = [78, 72, 68];
   const skinDark = [56, 52, 50];
-  const shirt = [24, 40, 68];
-  const shirtDark = [17, 29, 50];
-  const shirtLight = [33, 54, 90];
-  const pants = [15, 24, 42];
+  const shirt = [26, 38, 31];
+  const shirtDark = [19, 28, 23];
+  const shirtLight = [36, 50, 41];
+  const pants = [17, 24, 20];
 
   // head and hair
   canvas.fillRect(724, 388, 84, 68, hair);
@@ -369,7 +369,7 @@ function buildTerms() {
   canvas.roundedRect(332, 204, 476, 118, 12, PALETTE.card, PALETTE.border, 1);
   canvas.roundedRect(344, 216, 452, 44, 9, PALETTE.row, PALETTE.border, 1);
   canvas.roundedRect(344, 268, 452, 44, 9, PALETTE.row, PALETTE.border, 1);
-  // Small blue external-link arrows at the right of both rows.
+  // Small green external-link arrows at the right of both rows.
   for (const cy of [238, 290]) {
     canvas.line(764, cy + 6, 776, cy - 6, 1.7, PALETTE.accent);
     canvas.line(768, cy - 6, 776, cy - 6, 1.7, PALETTE.accent);
@@ -401,10 +401,10 @@ function buildInstall() {
 
 function buildDone() {
   const canvas = pageBase(4);
-  // Blue check ring
+  // Green check ring
   const cx = 360;
   const cy = 170;
-  canvas.circle(cx, cy, 26, [11, 20, 40]);
+  canvas.circle(cx, cy, 26, [15, 24, 19]);
   canvas.ring(cx, cy, 23.5, 2.6, PALETTE.accent);
   canvas.line(347.5, 171, 357, 180.5, 3.4, PALETTE.accent);
   canvas.line(357, 180.5, 373, 160.5, 3.4, PALETTE.accent);
@@ -416,7 +416,7 @@ function buildDone() {
 function buildCheckbox(checked) {
   const canvas = new Canvas(18, 18);
   if (checked) {
-    canvas.roundedRect(0, 0, 18, 18, 4, PALETTE.checkBlue);
+    canvas.roundedRect(0, 0, 18, 18, 4, PALETTE.checkAccent);
     canvas.line(4.5, 9.2, 7.8, 12.6, 2.1, PALETTE.white);
     canvas.line(7.8, 12.6, 13.4, 5.6, 2.1, PALETTE.white);
   } else {

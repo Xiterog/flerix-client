@@ -56,10 +56,10 @@ html[data-theme='dark'] .logo-word strong {
   background-image: linear-gradient(
     100deg,
     #ffffff 0%,
-    #c3c9d2 22%,
-    #8f97a3 40%,
+    #c3d2c9 22%,
+    #8fa397 40%,
     #ffffff 54%,
-    #c3c9d2 78%,
+    #c3d2c9 78%,
     #ffffff 100%
   );
   background-size: 240% 100%;
@@ -435,7 +435,7 @@ html[data-theme='dark'] .home-tab.on::after {
   transition: color 0.2s;
 }
 .home-perf-row:hover {
-  color: #dfe3e9;
+  color: #dfe9e3;
 }
 
 /* ---------- generic controls polish ---------- */
