@@ -19,22 +19,22 @@ export const W = 840;
 export const H = 540;
 export const SIDEBAR_W = 272;
 
-/** Palette shared with flerix.nsi (SetCtlColors takes the same HTML hex). */
+/** Palette shared with flerix.nsi and the launcher: deep navy, blue accent. */
 export const PALETTE = {
-  main: [11, 15, 13],          // 0B0F0D
-  sidebar: [14, 33, 25],       // 0E2119
-  divider: [27, 43, 35],       // 1B2B23
-  green: [53, 208, 111],       // 35D06F
-  greenEdge: [86, 228, 139],   // 56E48B
-  dotPending: [58, 70, 64],    // 3A4640
-  card: [16, 22, 19],          // 101613
-  row: [19, 26, 22],           // 131A16
-  border: [32, 43, 37],        // 202B25
-  field: [14, 20, 18],         // 0E1412
-  darkBtn: [26, 34, 30],       // 1A221E
-  darkBtnBorder: [47, 58, 52], // 2F3A34
-  track: [28, 37, 33],         // 1C2521
-  checkBlue: [47, 140, 255],   // 2F8CFF
+  main: [5, 8, 17],            // 050811 launcher void
+  sidebar: [7, 11, 22],        // 070B16 launcher background
+  divider: [26, 37, 64],       // 1A2540
+  accent: [59, 118, 255],      // 3B76FF launcher blue
+  accentEdge: [110, 155, 255], // 6E9BFF
+  dotPending: [46, 58, 82],    // 2E3A52
+  card: [11, 17, 32],          // 0B1120
+  row: [14, 21, 38],           // 0E1526
+  border: [27, 39, 64],        // 1B2740
+  field: [8, 13, 26],          // 080D1A
+  darkBtn: [12, 18, 32],       // 0C1220
+  darkBtnBorder: [37, 51, 82], // 253352
+  track: [20, 28, 46],         // 141C2E
+  checkBlue: [59, 118, 255],   // 3B76FF
   checkEdge: [26, 36, 31],     // 1A241F
   white: [255, 255, 255],
 };
@@ -295,10 +295,10 @@ function drawSidebar(canvas, activeIndex) {
 
   const stepY = [176, 210, 244, 278, 312];
   stepY.forEach((cy, index) => {
-    const color = index <= activeIndex ? PALETTE.green : PALETTE.dotPending;
+    const color = index <= activeIndex ? PALETTE.accent : PALETTE.dotPending;
     canvas.circle(34, cy, index === activeIndex ? 4.6 : 4, color);
     if (index === activeIndex) {
-      canvas.ring(34, cy, 7.5, 1, [42, 92, 66]);
+      canvas.ring(34, cy, 7.5, 1, [38, 62, 112]);
     }
   });
 }
@@ -308,15 +308,15 @@ function drawSidebar(canvas, activeIndex) {
  * in the dark behind the setup pages. Dark ink only, so text stays readable.
  */
 function drawFigure(canvas) {
-  const hair = [25, 49, 58];
-  const hairLight = [34, 65, 75];
-  const hairDark = [17, 34, 41];
-  const skin = [92, 77, 62];
-  const skinDark = [67, 55, 44];
-  const shirt = [27, 52, 63];
-  const shirtDark = [19, 37, 46];
-  const shirtLight = [36, 68, 80];
-  const pants = [17, 29, 38];
+  const hair = [22, 37, 62];
+  const hairLight = [31, 52, 86];
+  const hairDark = [15, 25, 44];
+  const skin = [78, 72, 68];
+  const skinDark = [56, 52, 50];
+  const shirt = [24, 40, 68];
+  const shirtDark = [17, 29, 50];
+  const shirtLight = [33, 54, 90];
+  const pants = [15, 24, 42];
 
   // head and hair
   canvas.fillRect(724, 388, 84, 68, hair);
@@ -349,8 +349,8 @@ function pageBase(activeIndex) {
   return canvas;
 }
 
-function greenButton(canvas, x, y, w, h) {
-  canvas.roundedRect(x, y, w, h, 10, PALETTE.green, PALETTE.greenEdge, 1);
+function accentButton(canvas, x, y, w, h) {
+  canvas.roundedRect(x, y, w, h, 10, PALETTE.accent, PALETTE.accentEdge, 1);
 }
 
 function darkButton(canvas, x, y, w, h) {
@@ -359,7 +359,7 @@ function darkButton(canvas, x, y, w, h) {
 
 function buildWelcome() {
   const canvas = pageBase(0);
-  greenButton(canvas, 708, 480, 100, 40);
+  accentButton(canvas, 708, 480, 100, 40);
   return canvas;
 }
 
@@ -369,14 +369,14 @@ function buildTerms() {
   canvas.roundedRect(332, 204, 476, 118, 12, PALETTE.card, PALETTE.border, 1);
   canvas.roundedRect(344, 216, 452, 44, 9, PALETTE.row, PALETTE.border, 1);
   canvas.roundedRect(344, 268, 452, 44, 9, PALETTE.row, PALETTE.border, 1);
-  // Small green external-link arrows at the right of both rows.
+  // Small blue external-link arrows at the right of both rows.
   for (const cy of [238, 290]) {
-    canvas.line(764, cy + 6, 776, cy - 6, 1.7, PALETTE.green);
-    canvas.line(768, cy - 6, 776, cy - 6, 1.7, PALETTE.green);
-    canvas.line(776, cy - 6, 776, cy + 2, 1.7, PALETTE.green);
+    canvas.line(764, cy + 6, 776, cy - 6, 1.7, PALETTE.accent);
+    canvas.line(768, cy - 6, 776, cy - 6, 1.7, PALETTE.accent);
+    canvas.line(776, cy - 6, 776, cy + 2, 1.7, PALETTE.accent);
   }
   // Checkbox sits at 332,344 (bitmap drawn by NSIS), then Back and Next.
-  greenButton(canvas, 708, 480, 100, 40);
+  accentButton(canvas, 708, 480, 100, 40);
   return canvas;
 }
 
@@ -386,7 +386,7 @@ function buildOptions() {
   canvas.roundedRect(332, 190, 392, 42, 9, PALETTE.field, PALETTE.border, 1);
   darkButton(canvas, 736, 190, 72, 42);
   // Checkboxes sit at 332,254 and 332,292 (bitmaps drawn by NSIS).
-  greenButton(canvas, 708, 480, 100, 40);
+  accentButton(canvas, 708, 480, 100, 40);
   return canvas;
 }
 
@@ -401,14 +401,14 @@ function buildInstall() {
 
 function buildDone() {
   const canvas = pageBase(4);
-  // Green check ring
+  // Blue check ring
   const cx = 360;
   const cy = 170;
-  canvas.circle(cx, cy, 26, [15, 30, 21]);
-  canvas.ring(cx, cy, 23.5, 2.6, PALETTE.green);
-  canvas.line(347.5, 171, 357, 180.5, 3.4, PALETTE.green);
-  canvas.line(357, 180.5, 373, 160.5, 3.4, PALETTE.green);
-  greenButton(canvas, 332, 302, 212, 42);
+  canvas.circle(cx, cy, 26, [11, 20, 40]);
+  canvas.ring(cx, cy, 23.5, 2.6, PALETTE.accent);
+  canvas.line(347.5, 171, 357, 180.5, 3.4, PALETTE.accent);
+  canvas.line(357, 180.5, 373, 160.5, 3.4, PALETTE.accent);
+  accentButton(canvas, 332, 302, 212, 42);
   darkButton(canvas, 712, 480, 96, 40);
   return canvas;
 }
@@ -440,4 +440,4 @@ for (const [name, canvas] of pages) {
 }
 
 console.log(`setup UI bitmaps written to ${path.relative(root, outDir)}`);
-console.log(`  window ${W} x ${H} · sidebar ${SIDEBAR_W}px · ${hex(PALETTE.green)} accent`);
+console.log(`  window ${W} x ${H} · sidebar ${SIDEBAR_W}px · ${hex(PALETTE.accent)} accent`);

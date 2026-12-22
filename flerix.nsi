@@ -32,23 +32,23 @@
 !define UI_H 540
 
 ; HTML hex colours (SetCtlColors converts RGB to the native colour order).
-!define COL_MAIN "0x0B0F0D"
-!define COL_SIDEBAR "0x0E2119"
-!define COL_TEXT "0xF2F5F3"
-!define COL_MUTED "0x98A39E"
-!define COL_DIM "0x65716C"
-!define COL_STEP_DONE "0xC7D2CD"
-!define COL_STEP_PENDING "0x5F6D66"
-!define COL_GREEN "0x35D06F"
-!define COL_ROW "0x131A16"
-!define COL_FIELD "0x0E1412"
-!define COL_DARK_BTN "0x1A221E"
-!define COL_LINK "0xDCE3DF"
-!define COL_BACK "0xA9B4AF"
-!define COL_CHK_TEXT "0xC9D2CE"
-!define COL_SMALL "0x7D8A84"
-!define COL_STATUS "0x8D9A94"
-!define COL_ERROR "0xFF7B72"
+!define COL_MAIN "0x050811"
+!define COL_SIDEBAR "0x070B16"
+!define COL_TEXT "0xF3F7FF"
+!define COL_MUTED "0x98A7C2"
+!define COL_DIM "0x6D7C99"
+!define COL_STEP_DONE "0xC7D5EE"
+!define COL_STEP_PENDING "0x52627F"
+!define COL_ACCENT "0x3B76FF"
+!define COL_ROW "0x0E1526"
+!define COL_FIELD "0x080D1A"
+!define COL_DARK_BTN "0x0C1220"
+!define COL_LINK "0xDCE6FA"
+!define COL_BACK "0xA9B7D2"
+!define COL_CHK_TEXT "0xC6D2E8"
+!define COL_SMALL "0x7C8CA8"
+!define COL_STATUS "0x8B9BB8"
+!define COL_ERROR "0xFF9D9D"
 
 ; Real, public documents linked from the Terms & Privacy page.
 !define TERMS_URL "https://github.com/Xiterog/flerix-client/blob/main/TERMS.md"
@@ -248,7 +248,7 @@ Function WelcomePage
   !insertmacro FlxText $R8 ${ST_TOPLEFT} 332 198 480 40 "Welcome to FLX CLIENT" $HFontTitle ${COL_TEXT} ${COL_MAIN}
   !insertmacro FlxText $R8 ${ST_TOPLEFT} 332 248 470 50 "This installs FLX CLIENT on your PC.$\r$\nIt only takes a minute." $HFontBody ${COL_MUTED} ${COL_MAIN}
 
-  !insertmacro FlxText $BtnNext ${ST_CENTER} 718 487 80 26 "Next" $HFontButton ${COL_TEXT} ${COL_GREEN}
+  !insertmacro FlxText $BtnNext ${ST_CENTER} 718 487 80 26 "Next" $HFontButton ${COL_TEXT} ${COL_ACCENT}
   !insertmacro FlxOnClick $BtnNext OnWelcomeNext
 
   nsDialogs::Show
@@ -315,7 +315,7 @@ Function TermsPage
 
   !insertmacro FlxText $BtnBack ${ST_VCENTER} 332 488 60 24 "Back" $HFontBody ${COL_BACK} ${COL_MAIN}
   !insertmacro FlxOnClick $BtnBack OnTermsBack
-  !insertmacro FlxText $BtnNext ${ST_CENTER} 718 487 80 26 "Next" $HFontButton ${COL_TEXT} ${COL_GREEN}
+  !insertmacro FlxText $BtnNext ${ST_CENTER} 718 487 80 26 "Next" $HFontButton ${COL_TEXT} ${COL_ACCENT}
   !insertmacro FlxOnClick $BtnNext OnTermsNext
 
   nsDialogs::Show
@@ -452,7 +452,7 @@ Function OptionsPage
 
   !insertmacro FlxText $BtnBack ${ST_VCENTER} 332 488 60 24 "Back" $HFontBody ${COL_BACK} ${COL_MAIN}
   !insertmacro FlxOnClick $BtnBack OnOptionsBack
-  !insertmacro FlxText $BtnInstall ${ST_CENTER} 718 487 80 26 "Install" $HFontButton ${COL_TEXT} ${COL_GREEN}
+  !insertmacro FlxText $BtnInstall ${ST_CENTER} 718 487 80 26 "Install" $HFontButton ${COL_TEXT} ${COL_ACCENT}
   !insertmacro FlxOnClick $BtnInstall OnOptionsInstall
 
   ${NSD_SetFocus} $PathEdit
@@ -555,12 +555,12 @@ Function InstallPage
 
   !insertmacro FlxText $R8 ${ST_TOPLEFT} 332 192 500 40 "Installing FLX CLIENT" $HFontTitle ${COL_TEXT} ${COL_MAIN}
 
-  ; Native, unthemed progress bar so the green fill colour is respected.
+  ; Native, unthemed progress bar so the blue fill colour is respected.
   nsDialogs::CreateControl "msctls_progress32" 0x54000001 0 332 258 450 6 ""
   Pop $ProgressBar
   System::Call 'uxtheme::SetWindowTheme(p $ProgressBar, w "", w "")'
-  SendMessage $ProgressBar 0x0409 0 0x6FD035
-  SendMessage $ProgressBar 0x0401 0 0x1C2521
+  SendMessage $ProgressBar 0x0409 0 0xFF763B
+  SendMessage $ProgressBar 0x0401 0 0x2E1C14
   SendMessage $ProgressBar 0x0406 0 100
   SendMessage $ProgressBar 0x0402 0 0
 
@@ -681,7 +681,7 @@ Function DonePage
 
   !insertmacro FlxText $R8 ${ST_TOPLEFT} 332 212 400 40 "All set!" $HFontTitle ${COL_TEXT} ${COL_MAIN}
   !insertmacro FlxText $R8 ${ST_TOPLEFT} 332 258 450 24 "FLX CLIENT is installed and ready." $HFontBody ${COL_MUTED} ${COL_MAIN}
-  !insertmacro FlxText $BtnLaunch ${ST_CENTER} 342 309 192 28 "Launch FLX CLIENT" $HFontButton ${COL_TEXT} ${COL_GREEN}
+  !insertmacro FlxText $BtnLaunch ${ST_CENTER} 342 309 192 28 "Launch FLX CLIENT" $HFontButton ${COL_TEXT} ${COL_ACCENT}
   !insertmacro FlxOnClick $BtnLaunch OnDoneLaunch
   !insertmacro FlxText $BtnClose ${ST_CENTER} 722 487 76 26 "Close" $HFontButton ${COL_TEXT} ${COL_DARK_BTN}
   !insertmacro FlxOnClick $BtnClose OnDoneClose

@@ -6,6 +6,7 @@ import { UpdateBanner } from './components/UpdateBanner';
 import { Toasts } from './components/Toasts';
 import { Onboarding, hasCompletedOnboarding } from './components/Onboarding';
 import { StartupIntro } from './components/StartupIntro';
+import { LogoMark } from './components/Logo';
 import { isDesktop, onboardingDone, syncPresence } from './lib/bridge';
 import { LOADER_LABEL } from './core/mods';
 import { artForVersion } from './core/versionArt';
@@ -159,7 +160,19 @@ function AppBody() {
   }, [onboarded]);
 
   if (onboarded === null) {
-    return <div className="oc-setup" aria-busy="true" />;
+    return (
+      <div className="oc-setup oc-setup-loading" aria-busy="true">
+        <div className="oc-setup-load" role="status">
+          <span className="oc-setup-load-logo">
+            <LogoMark size={50} />
+          </span>
+          <span className="oc-setup-load-bar" aria-hidden="true">
+            <i />
+          </span>
+          <span className="oc-setup-load-text">Loading FLX CLIENT…</span>
+        </div>
+      </div>
+    );
   }
 
   if (!onboarded) {
