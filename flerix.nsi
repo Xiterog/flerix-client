@@ -36,6 +36,9 @@
 !define UI_W 840
 !define UI_H 540
 
+; Window messages used to drive the wizard.
+!define WM_NOTIFY_OUTER_NEXT 0x0408
+
 ; HTML hex colours (SetCtlColors accepts 0xRRGGBB like HTML).
 !define COL_MAIN "0x090D0B"
 !define COL_TEXT "0xF5F8F6"
@@ -63,6 +66,7 @@ RequestExecutionLevel user
 ShowUninstDetails show
 
 !include "nsDialogs.nsh"
+!include "WinMessages.nsh"
 !include "LogicLib.nsh"
 !include "FileFunc.nsh"
 
@@ -201,16 +205,15 @@ FunctionEnd
 
 ; Advance or go back through the built-in page engine. The stock buttons are
 ; hidden, but their command ids still drive the wizard.
+; Advance to the next page. Sending WM_NOTIFY_OUTER_NEXT directly asks NSIS to
+; leave the current page instead of relying on the hidden stock Next button,
+; which may be disabled or missing and made the wizard appear to do nothing.
 Function GoNext
-  GetDlgItem $0 $HWNDPARENT 1
-  EnableWindow $0 1
-  SendMessage $HWNDPARENT ${WM_COMMAND} 1 0
+  SendMessage $HWNDPARENT ${WM_NOTIFY_OUTER_NEXT} 1 0
 FunctionEnd
 
 Function GoBack
-  GetDlgItem $0 $HWNDPARENT 3
-  EnableWindow $0 1
-  SendMessage $HWNDPARENT ${WM_COMMAND} 3 0
+  SendMessage $HWNDPARENT ${WM_NOTIFY_OUTER_NEXT} -1 0
 FunctionEnd
 
 Function CloseInstaller
