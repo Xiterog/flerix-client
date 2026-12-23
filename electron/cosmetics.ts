@@ -240,9 +240,10 @@ async function readState(target: CosmeticsTarget): Promise<CosmeticsState> {
     readArtDirectory(dirs.capesDir, 'cape'),
     readArtDirectory(dirs.cosmeticsDir, 'cosmetic'),
   ]);
-  // Only FLX Original and capes that exist as PNG files can be equipped. A
-  // missing cape in an old config falls back to FLX Original.
+  // Only capes that exist as PNG files (plus the "no cape" sentinel) can be
+  // equipped. A missing cape in an old config falls back to no cape.
   const knownCapeIds = new Set([
+    DEFAULT_CAPE_ID,
     ...FLX_CATALOG.filter((item) => item.type === 'cape').map((item) => item.id),
     ...customCapes.map((cape) => cape.id),
   ]);

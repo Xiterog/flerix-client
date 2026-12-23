@@ -559,7 +559,7 @@ export default function Cosmetics() {
                           !state
                             ? 'Open the FLERIX desktop app to equip'
                             : isDefaultCape && equipped
-                              ? `FLX uses ${equippedCapeItem?.name ?? 'FLX Original'} when no custom cape is selected`
+                              ? `FLX uses ${equippedCapeItem?.name ?? 'no cape'} when no custom cape is selected`
                               : undefined
                         }
                       >
@@ -607,7 +607,7 @@ export default function Cosmetics() {
                     : 'FLX will create cosmetics.json on the next equip. The mod reads it on launch.'
                   : 'Open the Windows desktop app to read and write this file.'}
                 {versionSupported
-                  ? ' The bundled FLX capes ship with the launcher and are copied into the capes folder. You can also import your own PNG or use FLX Original.'
+                  ? ' The bundled FLX capes ship with the launcher and are copied into the capes folder. You can also import your own PNG.'
                   : ''}
               </p>
             </div>

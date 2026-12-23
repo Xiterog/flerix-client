@@ -128,17 +128,6 @@ export const COSMETIC_CATEGORIES: CosmeticCategory[] = [
 
 export const FLX_CATALOG: FlxCosmeticItem[] = [
   {
-    id: 'flx_original',
-    name: 'FLX Original',
-    description: 'The red FLX cape.',
-    type: 'cape',
-    category: 'capes',
-    rarity: 'LEGENDARY',
-    color: '#e0343c',
-    glyph: 'cape',
-    builtIn: true,
-  },
-  {
     id: 'wings',
     name: 'Void Wings',
     description: 'Purple wings on your back.',
@@ -228,6 +217,10 @@ export const FLX_CATALOG: FlxCosmeticItem[] = [
   },
 ];
 
+/**
+ * Written to cosmetics.json when no custom cape is selected. It is a sentinel
+ * for "no cape", not a catalogue item: the FLX Original cape was removed.
+ */
 export const DEFAULT_CAPE_ID = 'flx_original';
 
 /**

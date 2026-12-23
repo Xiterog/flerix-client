@@ -10,7 +10,7 @@ import { pathExists } from './paths';
 
 export async function fetchJson<T>(url: string): Promise<T> {
   const response = await fetch(url, {
-    headers: { 'User-Agent': 'FLERIX-CLIENT/1.2.5', Accept: 'application/json' },
+    headers: { 'User-Agent': 'FLERIX-CLIENT/1.2.6', Accept: 'application/json' },
   });
   if (!response.ok) {
     throw new Error(`HTTP ${response.status} for ${url}`);
