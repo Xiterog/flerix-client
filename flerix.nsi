@@ -1,16 +1,21 @@
 ; FLERIX CLIENT — Windows installer with a custom setup wizard.
 ; Build it with: npm run build:installer
-; That script runs the web/host build, packages release/win-unpacked, draws the
+; That script runs the web/host build, packages release/win-unpacked, converts
+; the page art (installer/pages/*.png, drawn from installer/pages.html) into
 ; wizard bitmaps (scripts/make-installer-ui.mjs) and calls the cached NSIS
 ; compiler with absolute paths (-DVERSION, -DAPP_DIR, -DOUTFILE, -DUI_DIR), so
 ; this file works from any directory and needs no copy/paste of paths.
 ; Direct invocation falls back to the defaults below.
 ;
-; The wizard uses nsDialogs with a fixed 840 x 540 pixel canvas: every page
-; paints a full-window bitmap, and native labels, bitmaps and an edit control
-; sit on top. Text stays native (Segoe UI), so it is crisp at every Windows
-; text scale. The stock Next/Back/Cancel buttons are hidden and replaced with
-; green rounded controls drawn into the page bitmaps.
+; The wizard uses nsDialogs with a fixed 840 x 540 pixel canvas. Every page is
+; a full-window 24-bit BMP that already contains all text, buttons and panels
+; (Leaf-style dark green theme over blurred FLX CLIENT key art), so the look
+; does not depend on native label colours or fonts. The page bitmap is pushed
+; to the bottom of the z-order, and NSIS adds only what must be live on top:
+; invisible click targets, the checkbox bitmaps, the folder edit box, the
+; progress bar and the short status/error text lines.
+;
+; Control positions below must match the coordinates in installer/pages.html.
 
 !ifndef VERSION
   !define VERSION "1.0.0"
@@ -31,24 +36,16 @@
 !define UI_W 840
 !define UI_H 540
 
-; HTML hex colours (SetCtlColors converts RGB to the native colour order).
+; HTML hex colours (SetCtlColors accepts 0xRRGGBB like HTML).
 !define COL_MAIN "0x090D0B"
-!define COL_SIDEBAR "0x0C110E"
 !define COL_TEXT "0xF5F8F6"
-!define COL_MUTED "0x95A89C"
-!define COL_DIM "0x73877A"
-!define COL_STEP_DONE "0xC9EBD3"
-!define COL_STEP_PENDING "0x5C7263"
-!define COL_ACCENT "0x3CDF65"
-!define COL_ROW "0x161E19"
 !define COL_FIELD "0x0C110F"
-!define COL_DARK_BTN "0x121A16"
 !define COL_LINK "0xDFF7E5"
-!define COL_BACK "0xAEBFB4"
-!define COL_CHK_TEXT "0xC8D9CD"
-!define COL_SMALL "0x7C8F83"
-!define COL_STATUS "0x8B9C90"
 !define COL_ERROR "0xFF9D9D"
+!define COL_STATUS_TEXT "0xC7D4CB"
+!define COL_STATUS_BG "0x0B100D"
+!define COL_TRACK "0x1E2B24"
+!define COL_BAR "0x3CDF65"
 
 ; Real, public documents linked from the Terms & Privacy page.
 !define TERMS_URL "https://github.com/Xiterog/flerix-client/blob/main/TERMS.md"
@@ -57,7 +54,7 @@
 Unicode true
 SetCompressor /SOLID lzma
 Name "FLERIX CLIENT"
-Caption "FLX CLIENT Setup"
+Caption "FLX CLIENT ${VERSION} Setup"
 OutFile "${OUTFILE}"
 InstallDir "$LOCALAPPDATA\Programs\FLERIX CLIENT"
 Icon "${ICON}"
@@ -96,32 +93,9 @@ Var BmpB
 Var BmpC
 Var BmpD
 
-Var HFontTitle
 Var HFontBody
 Var HFontSmall
-Var HFontTiny
-Var HFontBrand
-Var HFontStep
-Var HFontStepBold
-Var HFontButton
 
-Var BtnNext
-Var BtnBack
-Var BtnInstall
-Var BtnBrowse
-Var BtnCancel
-Var BtnLaunch
-Var BtnClose
-
-Var ChkTermsOff
-Var ChkTermsOn
-Var ChkDesktopOff
-Var ChkDesktopOn
-Var ChkStartOff
-Var ChkStartOn
-Var TermsAccept
-Var DesktopShortcut
-Var StartMenuShortcut
 Var PathEdit
 Var PathError
 Var TermsError
@@ -137,29 +111,50 @@ Var InstallDone
 Var GuiInstalled
 Var ForceRun
 
+Var ChkTermsOff
+Var ChkTermsOn
+Var ChkDesktopOff
+Var ChkDesktopOn
+Var ChkStartOff
+Var ChkStartOn
+Var TermsAccept
+Var DesktopShortcut
+Var StartMenuShortcut
+
 ; ---------------------------------------------------------------------------
 ; Small helpers
 ; ---------------------------------------------------------------------------
 ; STATIC label styles: WS_CHILD | WS_VISIBLE | WS_CLIPSIBLINGS | SS_NOTIFY
-; plus SS_CENTERIMAGE for vertical centring and SS_CENTER for horizontal.
+; plus SS_CENTERIMAGE for vertical centring.
 !define ST_TOPLEFT 0x54000100
 !define ST_VCENTER 0x54000300
-!define ST_CENTER 0x54000301
 
-!macro FlxText HANDLE STYLE X Y W H TEXT FONT TEXTCOLOR BGCOLOR
-  nsDialogs::CreateControl STATIC ${STYLE} 0 ${X} ${Y} ${W} ${H} "${TEXT}"
+; Background page bitmap: created first, then sent to the bottom of the
+; z-order so every live control and click target stays above the artwork.
+!macro FlxPage FILE
+  StrCpy $BgHandle 0
+  ${NSD_CreateBitmap} 0 0 ${UI_W} ${UI_H} ""
+  Pop $BgCtl
+  ${NSD_SetBitmap} $BgCtl "$PLUGINSDIR\${FILE}" $BgHandle
+  System::Call 'user32::SetWindowPos(p $BgCtl, p 1, i 0, i 0, i 0, i 0, i 0x13)'
+!macroend
+
+; Invisible click target over a button or row that is painted in the page art.
+!macro FlxHotspot X Y W H FUNC
+  nsDialogs::CreateControl STATIC ${ST_TOPLEFT} 0 ${X} ${Y} ${W} ${H} ""
+  Pop $R8
+  SetCtlColors $R8 0xFFFFFF transparent
+  GetFunctionAddress $R9 ${FUNC}
+  nsDialogs::OnClick $R8 $R9
+!macroend
+
+; Live text line (status and error messages). Empty at creation; the text is
+; set later with FlxSetText, which repaints the line.
+!macro FlxLiveText HANDLE X Y W H FONT TEXTCOLOR BGCOLOR
+  nsDialogs::CreateControl STATIC ${ST_TOPLEFT} 0 ${X} ${Y} ${W} ${H} ""
   Pop ${HANDLE}
   SendMessage ${HANDLE} ${WM_SETFONT} ${FONT} 1
   SetCtlColors ${HANDLE} ${TEXTCOLOR} ${BGCOLOR}
-!macroend
-
-!macro FlxStep TEXT TOP FONT COLOR
-  !insertmacro FlxText $R8 ${ST_VCENTER} 50 ${TOP} 200 22 "${TEXT}" ${FONT} ${COLOR} ${COL_SIDEBAR}
-!macroend
-
-!macro FlxOnClick HWND FUNC
-  GetFunctionAddress $R9 ${FUNC}
-  nsDialogs::OnClick ${HWND} $R9
 !macroend
 
 ; Hide the stock wizard furniture (Next, Back, Cancel and page background)
@@ -222,6 +217,7 @@ FunctionEnd
 
 ; ---------------------------------------------------------------------------
 ; Page: Welcome
+; Art: title "Welcome to FLX CLIENT" at 304,176 · Next button at 700,470
 ; ---------------------------------------------------------------------------
 Function WelcomePage
   Call HideWizardControls
@@ -232,24 +228,8 @@ Function WelcomePage
   ${EndIf}
   Call SizeWizard
 
-  StrCpy $BgHandle 0
-  ${NSD_CreateBitmap} 0 0 ${UI_W} ${UI_H} ""
-  Pop $BgCtl
-  ${NSD_SetBitmap} $BgCtl "$PLUGINSDIR\bg_welcome.bmp" $BgHandle
-
-  !insertmacro FlxText $R8 ${ST_VCENTER} 60 25 180 24 "FLX CLIENT" $HFontBrand ${COL_TEXT} ${COL_SIDEBAR}
-  !insertmacro FlxStep "Welcome" 165 $HFontStepBold ${COL_TEXT}
-  !insertmacro FlxStep "Terms & Privacy" 199 $HFontStep ${COL_STEP_PENDING}
-  !insertmacro FlxStep "Options" 233 $HFontStep ${COL_STEP_PENDING}
-  !insertmacro FlxStep "Install" 267 $HFontStep ${COL_STEP_PENDING}
-  !insertmacro FlxStep "Done" 301 $HFontStep ${COL_STEP_PENDING}
-  !insertmacro FlxText $R8 ${ST_TOPLEFT} 26 500 200 18 "Setup ${VERSION}" $HFontTiny ${COL_DIM} ${COL_SIDEBAR}
-
-  !insertmacro FlxText $R8 ${ST_TOPLEFT} 332 198 480 40 "Welcome to FLX CLIENT" $HFontTitle ${COL_TEXT} ${COL_MAIN}
-  !insertmacro FlxText $R8 ${ST_TOPLEFT} 332 248 470 50 "This installs FLX CLIENT on your PC.$\r$\nIt only takes a minute." $HFontBody ${COL_MUTED} ${COL_MAIN}
-
-  !insertmacro FlxText $BtnNext ${ST_CENTER} 718 487 80 26 "Next" $HFontButton ${COL_TEXT} ${COL_ACCENT}
-  !insertmacro FlxOnClick $BtnNext OnWelcomeNext
+  !insertmacro FlxPage "bg_welcome.bmp"
+  !insertmacro FlxHotspot 700 470 108 38 OnWelcomeNext
 
   nsDialogs::Show
   ${NSD_FreeBitmap} $BgHandle
@@ -262,6 +242,7 @@ FunctionEnd
 
 ; ---------------------------------------------------------------------------
 ; Page: Terms & Privacy
+; Art: link rows at 304,192 and 304,254 (456 x 50) · checkbox at 304,340
 ; ---------------------------------------------------------------------------
 Function TermsPage
   Call HideWizardControls
@@ -272,33 +253,20 @@ Function TermsPage
   ${EndIf}
   Call SizeWizard
 
-  StrCpy $BgHandle 0
-  ${NSD_CreateBitmap} 0 0 ${UI_W} ${UI_H} ""
-  Pop $BgCtl
-  ${NSD_SetBitmap} $BgCtl "$PLUGINSDIR\bg_terms.bmp" $BgHandle
+  !insertmacro FlxPage "bg_terms.bmp"
 
-  !insertmacro FlxText $R8 ${ST_VCENTER} 60 25 180 24 "FLX CLIENT" $HFontBrand ${COL_TEXT} ${COL_SIDEBAR}
-  !insertmacro FlxStep "Welcome" 165 $HFontStep ${COL_STEP_DONE}
-  !insertmacro FlxStep "Terms & Privacy" 199 $HFontStepBold ${COL_TEXT}
-  !insertmacro FlxStep "Options" 233 $HFontStep ${COL_STEP_PENDING}
-  !insertmacro FlxStep "Install" 267 $HFontStep ${COL_STEP_PENDING}
-  !insertmacro FlxStep "Done" 301 $HFontStep ${COL_STEP_PENDING}
-  !insertmacro FlxText $R8 ${ST_TOPLEFT} 26 500 200 18 "Setup ${VERSION}" $HFontTiny ${COL_DIM} ${COL_SIDEBAR}
-
-  !insertmacro FlxText $R8 ${ST_TOPLEFT} 332 114 480 40 "Terms & Privacy" $HFontTitle ${COL_TEXT} ${COL_MAIN}
-  !insertmacro FlxText $R8 ${ST_TOPLEFT} 332 160 500 50 "Review our Terms of Service and Privacy Policy.$\r$\nYou must accept them to install FLX CLIENT." $HFontBody ${COL_MUTED} ${COL_MAIN}
-
-  !insertmacro FlxText $R8 ${ST_VCENTER} 360 227 390 22 "Terms of Service" $HFontBody ${COL_LINK} ${COL_ROW}
-  !insertmacro FlxOnClick $R8 OnOpenTerms
-  !insertmacro FlxText $R8 ${ST_VCENTER} 360 279 390 22 "Privacy Policy" $HFontBody ${COL_LINK} ${COL_ROW}
-  !insertmacro FlxOnClick $R8 OnOpenPrivacy
+  !insertmacro FlxHotspot 304 192 456 50 OnOpenTerms
+  !insertmacro FlxHotspot 304 254 456 50 OnOpenPrivacy
+  !insertmacro FlxHotspot 298 334 470 30 OnTermsToggle
+  !insertmacro FlxHotspot 296 466 84 46 OnTermsBack
+  !insertmacro FlxHotspot 700 470 108 38 OnTermsNext
 
   StrCpy $BmpA 0
   StrCpy $BmpB 0
-  ${NSD_CreateBitmap} 332 344 18 18 ""
+  ${NSD_CreateBitmap} 304 340 18 18 ""
   Pop $ChkTermsOff
   ${NSD_SetBitmap} $ChkTermsOff "$PLUGINSDIR\chk_off.bmp" $BmpA
-  ${NSD_CreateBitmap} 332 344 18 18 ""
+  ${NSD_CreateBitmap} 304 340 18 18 ""
   Pop $ChkTermsOn
   ${NSD_SetBitmap} $ChkTermsOn "$PLUGINSDIR\chk_on.bmp" $BmpB
   ${If} $TermsAccept == 1
@@ -306,17 +274,11 @@ Function TermsPage
   ${Else}
     ShowWindow $ChkTermsOn ${SW_HIDE}
   ${EndIf}
-  !insertmacro FlxText $R8 ${ST_VCENTER} 358 342 440 22 "I have read and accept the Terms of Service and Privacy Policy" $HFontBody ${COL_CHK_TEXT} ${COL_MAIN}
-  !insertmacro FlxOnClick $R8 OnTermsToggle
-  !insertmacro FlxOnClick $ChkTermsOff OnTermsToggle
-  !insertmacro FlxOnClick $ChkTermsOn OnTermsToggle
+  GetFunctionAddress $R9 OnTermsToggle
+  nsDialogs::OnClick $ChkTermsOff $R9
+  nsDialogs::OnClick $ChkTermsOn $R9
 
-  !insertmacro FlxText $TermsError ${ST_TOPLEFT} 332 372 470 18 "" $HFontSmall ${COL_ERROR} ${COL_MAIN}
-
-  !insertmacro FlxText $BtnBack ${ST_VCENTER} 332 488 60 24 "Back" $HFontBody ${COL_BACK} ${COL_MAIN}
-  !insertmacro FlxOnClick $BtnBack OnTermsBack
-  !insertmacro FlxText $BtnNext ${ST_CENTER} 718 487 80 26 "Next" $HFontButton ${COL_TEXT} ${COL_ACCENT}
-  !insertmacro FlxOnClick $BtnNext OnTermsNext
+  !insertmacro FlxLiveText $TermsError 304 380 480 16 $HFontSmall ${COL_ERROR} transparent
 
   nsDialogs::Show
   ${NSD_FreeBitmap} $BgHandle
@@ -324,9 +286,24 @@ Function TermsPage
   ${NSD_FreeBitmap} $BmpB
 FunctionEnd
 
+; Sets a live text line and repaints it (transparent labels keep old pixels).
+!macro FlxSetText HANDLE TEXT
+  ${NSD_SetText} ${HANDLE} "${TEXT}"
+  ShowWindow ${HANDLE} ${SW_HIDE}
+  ShowWindow ${HANDLE} ${SW_SHOW}
+!macroend
+
+Function ShowTermsError
+  !insertmacro FlxSetText $TermsError "Please accept the Terms and Privacy Policy to continue."
+FunctionEnd
+
+Function ClearTermsError
+  !insertmacro FlxSetText $TermsError ""
+FunctionEnd
+
 Function TermsLeave
   ${If} $TermsAccept != 1
-    ${NSD_SetText} $TermsError "Please accept the Terms and Privacy Policy to continue."
+    Call ShowTermsError
     Abort
   ${EndIf}
 FunctionEnd
@@ -334,10 +311,10 @@ FunctionEnd
 Function OnTermsNext
   Pop $0
   ${If} $TermsAccept != 1
-    ${NSD_SetText} $TermsError "Please accept the Terms and Privacy Policy to continue."
+    Call ShowTermsError
     Return
   ${EndIf}
-  ${NSD_SetText} $TermsError ""
+  Call ClearTermsError
   Call GoNext
 FunctionEnd
 
@@ -357,7 +334,7 @@ Function OnTermsToggle
     ShowWindow $ChkTermsOff ${SW_HIDE}
     ShowWindow $ChkTermsOn ${SW_SHOW}
   ${EndIf}
-  ${NSD_SetText} $TermsError ""
+  Call ClearTermsError
 FunctionEnd
 
 Function OnOpenTerms
@@ -372,6 +349,8 @@ FunctionEnd
 
 ; ---------------------------------------------------------------------------
 ; Page: Install options
+; Art: folder field 304,184 (380 x 42) · Browse 698,184 (78 x 42)
+;      checkboxes at 304,252 and 304,292 · Back link · Install button 700,470
 ; ---------------------------------------------------------------------------
 Function OptionsPage
   Call HideWizardControls
@@ -385,41 +364,30 @@ Function OptionsPage
     StrCpy $InstallPath "$INSTDIR"
   ${EndIf}
 
-  StrCpy $BgHandle 0
-  ${NSD_CreateBitmap} 0 0 ${UI_W} ${UI_H} ""
-  Pop $BgCtl
-  ${NSD_SetBitmap} $BgCtl "$PLUGINSDIR\bg_options.bmp" $BgHandle
+  !insertmacro FlxPage "bg_options.bmp"
 
-  !insertmacro FlxText $R8 ${ST_VCENTER} 60 25 180 24 "FLX CLIENT" $HFontBrand ${COL_TEXT} ${COL_SIDEBAR}
-  !insertmacro FlxStep "Welcome" 165 $HFontStep ${COL_STEP_DONE}
-  !insertmacro FlxStep "Terms & Privacy" 199 $HFontStep ${COL_STEP_DONE}
-  !insertmacro FlxStep "Options" 233 $HFontStepBold ${COL_TEXT}
-  !insertmacro FlxStep "Install" 267 $HFontStep ${COL_STEP_PENDING}
-  !insertmacro FlxStep "Done" 301 $HFontStep ${COL_STEP_PENDING}
-  !insertmacro FlxText $R8 ${ST_TOPLEFT} 26 500 200 18 "Setup ${VERSION}" $HFontTiny ${COL_DIM} ${COL_SIDEBAR}
+  !insertmacro FlxHotspot 698 184 78 42 OnOptionsBrowse
+  !insertmacro FlxHotspot 298 246 470 30 OnDesktopToggle
+  !insertmacro FlxHotspot 298 286 470 30 OnStartToggle
+  !insertmacro FlxHotspot 296 466 84 46 OnOptionsBack
+  !insertmacro FlxHotspot 700 470 108 38 OnOptionsInstall
 
-  !insertmacro FlxText $R8 ${ST_TOPLEFT} 332 114 480 40 "Install options" $HFontTitle ${COL_TEXT} ${COL_MAIN}
-  !insertmacro FlxText $R8 ${ST_TOPLEFT} 332 164 470 18 "I N S T A L L   F O L D E R" $HFontSmall ${COL_SMALL} ${COL_MAIN}
-
-  ; Borderless single-line edit inside the rounded field painted into bg_options.
-  nsDialogs::CreateControl EDIT 0x50010080 0 348 201 360 22 "$InstallPath"
+  ; Borderless single-line edit inside the rounded field painted in the art.
+  nsDialogs::CreateControl EDIT 0x50010080 0 318 193 352 24 "$InstallPath"
   Pop $PathEdit
   SendMessage $PathEdit ${WM_SETFONT} $HFontBody 1
   SetCtlColors $PathEdit ${COL_LINK} ${COL_FIELD}
   GetFunctionAddress $R9 OnPathChange
   nsDialogs::OnChange $PathEdit $R9
 
-  !insertmacro FlxText $BtnBrowse ${ST_CENTER} 744 197 56 28 "Browse" $HFontButton ${COL_TEXT} ${COL_DARK_BTN}
-  !insertmacro FlxOnClick $BtnBrowse OnOptionsBrowse
-
   StrCpy $BmpA 0
   StrCpy $BmpB 0
   StrCpy $BmpC 0
   StrCpy $BmpD 0
-  ${NSD_CreateBitmap} 332 254 18 18 ""
+  ${NSD_CreateBitmap} 304 252 18 18 ""
   Pop $ChkDesktopOff
   ${NSD_SetBitmap} $ChkDesktopOff "$PLUGINSDIR\chk_off.bmp" $BmpA
-  ${NSD_CreateBitmap} 332 254 18 18 ""
+  ${NSD_CreateBitmap} 304 252 18 18 ""
   Pop $ChkDesktopOn
   ${NSD_SetBitmap} $ChkDesktopOn "$PLUGINSDIR\chk_on.bmp" $BmpB
   ${If} $DesktopShortcut == 1
@@ -427,15 +395,14 @@ Function OptionsPage
   ${Else}
     ShowWindow $ChkDesktopOn ${SW_HIDE}
   ${EndIf}
-  !insertmacro FlxText $R8 ${ST_VCENTER} 358 252 340 22 "Create a Desktop shortcut" $HFontBody ${COL_CHK_TEXT} ${COL_MAIN}
-  !insertmacro FlxOnClick $R8 OnDesktopToggle
-  !insertmacro FlxOnClick $ChkDesktopOff OnDesktopToggle
-  !insertmacro FlxOnClick $ChkDesktopOn OnDesktopToggle
+  GetFunctionAddress $R9 OnDesktopToggle
+  nsDialogs::OnClick $ChkDesktopOff $R9
+  nsDialogs::OnClick $ChkDesktopOn $R9
 
-  ${NSD_CreateBitmap} 332 292 18 18 ""
+  ${NSD_CreateBitmap} 304 292 18 18 ""
   Pop $ChkStartOff
   ${NSD_SetBitmap} $ChkStartOff "$PLUGINSDIR\chk_off.bmp" $BmpC
-  ${NSD_CreateBitmap} 332 292 18 18 ""
+  ${NSD_CreateBitmap} 304 292 18 18 ""
   Pop $ChkStartOn
   ${NSD_SetBitmap} $ChkStartOn "$PLUGINSDIR\chk_on.bmp" $BmpD
   ${If} $StartMenuShortcut == 1
@@ -443,17 +410,11 @@ Function OptionsPage
   ${Else}
     ShowWindow $ChkStartOn ${SW_HIDE}
   ${EndIf}
-  !insertmacro FlxText $R8 ${ST_VCENTER} 358 290 340 22 "Create a Start Menu shortcut" $HFontBody ${COL_CHK_TEXT} ${COL_MAIN}
-  !insertmacro FlxOnClick $R8 OnStartToggle
-  !insertmacro FlxOnClick $ChkStartOff OnStartToggle
-  !insertmacro FlxOnClick $ChkStartOn OnStartToggle
+  GetFunctionAddress $R9 OnStartToggle
+  nsDialogs::OnClick $ChkStartOff $R9
+  nsDialogs::OnClick $ChkStartOn $R9
 
-  !insertmacro FlxText $PathError ${ST_TOPLEFT} 332 330 470 18 "" $HFontSmall ${COL_ERROR} ${COL_MAIN}
-
-  !insertmacro FlxText $BtnBack ${ST_VCENTER} 332 488 60 24 "Back" $HFontBody ${COL_BACK} ${COL_MAIN}
-  !insertmacro FlxOnClick $BtnBack OnOptionsBack
-  !insertmacro FlxText $BtnInstall ${ST_CENTER} 718 487 80 26 "Install" $HFontButton ${COL_TEXT} ${COL_ACCENT}
-  !insertmacro FlxOnClick $BtnInstall OnOptionsInstall
+  !insertmacro FlxLiveText $PathError 304 326 470 18 $HFontSmall ${COL_ERROR} transparent
 
   ${NSD_SetFocus} $PathEdit
   nsDialogs::Show
@@ -462,6 +423,14 @@ Function OptionsPage
   ${NSD_FreeBitmap} $BmpB
   ${NSD_FreeBitmap} $BmpC
   ${NSD_FreeBitmap} $BmpD
+FunctionEnd
+
+Function ShowPathError
+  !insertmacro FlxSetText $PathError "Choose an install folder."
+FunctionEnd
+
+Function ClearPathError
+  !insertmacro FlxSetText $PathError ""
 FunctionEnd
 
 Function OnPathChange
@@ -487,19 +456,19 @@ Function OnOptionsBrowse
   ${AndIf} $0 != ""
     StrCpy $InstallPath "$0"
     ${NSD_SetText} $PathEdit "$InstallPath"
-    ${NSD_SetText} $PathError ""
+    Call ClearPathError
   ${EndIf}
 FunctionEnd
 
 Function OptionsLeave
   ${NSD_GetText} $PathEdit $0
   ${If} $0 == ""
-    ${NSD_SetText} $PathError "Choose an install folder."
+    Call ShowPathError
     Abort
   ${EndIf}
   StrCpy $InstallPath "$0"
   StrCpy $INSTDIR "$0"
-  ${NSD_SetText} $PathError ""
+  Call ClearPathError
 FunctionEnd
 
 Function OnDesktopToggle
@@ -530,6 +499,8 @@ FunctionEnd
 
 ; ---------------------------------------------------------------------------
 ; Page: Installing (work runs from a short timer so the UI paints between steps)
+; Art: progress track 304,256 (440 x 10) · status panel 304,278 (440 x 40)
+;      Cancel button 700,470
 ; ---------------------------------------------------------------------------
 Function InstallPage
   Call HideWizardControls
@@ -540,40 +511,26 @@ Function InstallPage
   ${EndIf}
   Call SizeWizard
 
-  StrCpy $BgHandle 0
-  ${NSD_CreateBitmap} 0 0 ${UI_W} ${UI_H} ""
-  Pop $BgCtl
-  ${NSD_SetBitmap} $BgCtl "$PLUGINSDIR\bg_install.bmp" $BgHandle
-
-  !insertmacro FlxText $R8 ${ST_VCENTER} 60 25 180 24 "FLX CLIENT" $HFontBrand ${COL_TEXT} ${COL_SIDEBAR}
-  !insertmacro FlxStep "Welcome" 165 $HFontStep ${COL_STEP_DONE}
-  !insertmacro FlxStep "Terms & Privacy" 199 $HFontStep ${COL_STEP_DONE}
-  !insertmacro FlxStep "Options" 233 $HFontStep ${COL_STEP_DONE}
-  !insertmacro FlxStep "Install" 267 $HFontStepBold ${COL_TEXT}
-  !insertmacro FlxStep "Done" 301 $HFontStep ${COL_STEP_PENDING}
-  !insertmacro FlxText $R8 ${ST_TOPLEFT} 26 500 200 18 "Setup ${VERSION}" $HFontTiny ${COL_DIM} ${COL_SIDEBAR}
-
-  !insertmacro FlxText $R8 ${ST_TOPLEFT} 332 192 500 40 "Installing FLX CLIENT" $HFontTitle ${COL_TEXT} ${COL_MAIN}
+  !insertmacro FlxPage "bg_install.bmp"
+  !insertmacro FlxHotspot 700 470 108 38 OnInstallCancel
 
   ; Native, unthemed progress bar so the green fill colour is respected.
-  nsDialogs::CreateControl "msctls_progress32" 0x54000001 0 332 258 450 6 ""
+  nsDialogs::CreateControl "msctls_progress32" 0x54000001 0 304 256 440 10 ""
   Pop $ProgressBar
   System::Call 'uxtheme::SetWindowTheme(p $ProgressBar, w "", w "")'
-  SendMessage $ProgressBar 0x0409 0 0x65DF3C
-  SendMessage $ProgressBar 0x0401 0 0x1E2B24
+  SendMessage $ProgressBar 0x0409 0 ${COL_BAR}
+  SendMessage $ProgressBar 0x0401 0 ${COL_TRACK}
   SendMessage $ProgressBar 0x0406 0 100
   SendMessage $ProgressBar 0x0402 0 0
 
-  !insertmacro FlxText $StatusLabel ${ST_TOPLEFT} 332 272 450 20 "Preparing..." $HFontSmall ${COL_STATUS} ${COL_MAIN}
-
-  !insertmacro FlxText $BtnCancel ${ST_CENTER} 722 487 76 26 "Cancel" $HFontButton ${COL_TEXT} ${COL_DARK_BTN}
-  !insertmacro FlxOnClick $BtnCancel OnInstallCancel
+  !insertmacro FlxLiveText $StatusLabel 320 288 408 18 $HFontSmall ${COL_STATUS_TEXT} ${COL_STATUS_BG}
 
   StrCpy $InstallStage 0
   StrCpy $InstallPercent 0
   StrCpy $InstallStatus "Preparing..."
   StrCpy $InstallCancel 0
   StrCpy $InstallDone 0
+  !insertmacro FlxSetText $StatusLabel "Preparing..."
   ${NSD_CreateTimer} InstallTick 90
 
   nsDialogs::Show
@@ -582,7 +539,7 @@ Function InstallPage
 FunctionEnd
 
 Function PaintInstallProgress
-  ${NSD_SetText} $StatusLabel "$InstallStatus"
+  !insertmacro FlxSetText $StatusLabel "$InstallStatus"
   SendMessage $ProgressBar 0x0402 $InstallPercent 0
 FunctionEnd
 
@@ -656,6 +613,7 @@ FunctionEnd
 
 ; ---------------------------------------------------------------------------
 ; Page: Done
+; Art: "All set!" heading · Launch button 304,310 (204 x 42) · Close 700,470
 ; ---------------------------------------------------------------------------
 Function DonePage
   Call HideWizardControls
@@ -666,25 +624,9 @@ Function DonePage
   ${EndIf}
   Call SizeWizard
 
-  StrCpy $BgHandle 0
-  ${NSD_CreateBitmap} 0 0 ${UI_W} ${UI_H} ""
-  Pop $BgCtl
-  ${NSD_SetBitmap} $BgCtl "$PLUGINSDIR\bg_done.bmp" $BgHandle
-
-  !insertmacro FlxText $R8 ${ST_VCENTER} 60 25 180 24 "FLX CLIENT" $HFontBrand ${COL_TEXT} ${COL_SIDEBAR}
-  !insertmacro FlxStep "Welcome" 165 $HFontStep ${COL_STEP_DONE}
-  !insertmacro FlxStep "Terms & Privacy" 199 $HFontStep ${COL_STEP_DONE}
-  !insertmacro FlxStep "Options" 233 $HFontStep ${COL_STEP_DONE}
-  !insertmacro FlxStep "Install" 267 $HFontStep ${COL_STEP_DONE}
-  !insertmacro FlxStep "Done" 301 $HFontStepBold ${COL_TEXT}
-  !insertmacro FlxText $R8 ${ST_TOPLEFT} 26 500 200 18 "Setup ${VERSION}" $HFontTiny ${COL_DIM} ${COL_SIDEBAR}
-
-  !insertmacro FlxText $R8 ${ST_TOPLEFT} 332 212 400 40 "All set!" $HFontTitle ${COL_TEXT} ${COL_MAIN}
-  !insertmacro FlxText $R8 ${ST_TOPLEFT} 332 258 450 24 "FLX CLIENT is installed and ready." $HFontBody ${COL_MUTED} ${COL_MAIN}
-  !insertmacro FlxText $BtnLaunch ${ST_CENTER} 342 309 192 28 "Launch FLX CLIENT" $HFontButton ${COL_TEXT} ${COL_ACCENT}
-  !insertmacro FlxOnClick $BtnLaunch OnDoneLaunch
-  !insertmacro FlxText $BtnClose ${ST_CENTER} 722 487 76 26 "Close" $HFontButton ${COL_TEXT} ${COL_DARK_BTN}
-  !insertmacro FlxOnClick $BtnClose OnDoneClose
+  !insertmacro FlxPage "bg_done.bmp"
+  !insertmacro FlxHotspot 304 310 204 42 OnDoneLaunch
+  !insertmacro FlxHotspot 700 470 108 38 OnDoneClose
 
   nsDialogs::Show
   ${NSD_FreeBitmap} $BgHandle
@@ -775,14 +717,8 @@ Function .onInit
   File /oname=$PLUGINSDIR\chk_on.bmp "${UI_DIR}/chk_on.bmp"
   File /oname=$PLUGINSDIR\chk_off.bmp "${UI_DIR}/chk_off.bmp"
 
-  CreateFont $HFontTitle "Segoe UI" 22 700
   CreateFont $HFontBody "Segoe UI" 10 400
   CreateFont $HFontSmall "Segoe UI" 9 400
-  CreateFont $HFontTiny "Segoe UI" 8 400
-  CreateFont $HFontBrand "Segoe UI" 11 700
-  CreateFont $HFontStep "Segoe UI" 10 400
-  CreateFont $HFontStepBold "Segoe UI" 10 600
-  CreateFont $HFontButton "Segoe UI" 10 600
 
   skipUiInit:
 FunctionEnd

@@ -1,0 +1,217 @@
+<!doctype html>
+<!--
+  FLX CLIENT installer page art.
+  Each .page is 840 x 540. Render each section to installer/pages/<id>.png with
+  a headless browser at 1x DPR; scripts/make-installer-ui.mjs converts the PNGs
+  to the 24-bit BMPs that flerix.nsi embeds. All shapes and text for the setup
+  wizard live here, so the NSIS script only adds invisible click targets and
+  the live controls (edit box, progress bar, checkbox bitmaps, status text).
+  Control positions in flerix.nsi must match the coordinates below.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: #000; }
+  body { font-family: 'Inter', system-ui, sans-serif; color: #f5f8f6; -webkit-font-smoothing: antialiased; }
+  .page {
+    position: relative;
+    width: 840px;
+    height: 540px;
+    overflow: hidden;
+    background: #070a08;
+    margin: 0;
+  }
+  .art {
+    position: absolute;
+    inset: -26px;
+    background: #0a120d url(welcome-art.png) center / cover no-repeat;
+    filter: blur(10px) saturate(1.06) brightness(0.86);
+    transform: scale(1.08);
+  }
+  .veil {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(520px 320px at 82% 18%, rgba(60, 223, 101, 0.16), transparent 70%),
+      linear-gradient(90deg, rgba(6, 9, 8, 0.93) 0%, rgba(6, 9, 8, 0.84) 30%, rgba(6, 9, 8, 0.56) 54%, rgba(6, 9, 8, 0.38) 100%),
+      linear-gradient(180deg, rgba(6, 9, 8, 0.46) 0%, rgba(6, 9, 8, 0.26) 38%, rgba(6, 9, 8, 0.76) 100%);
+  }
+  .sidebar {
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 264px;
+    background: linear-gradient(180deg, rgba(9, 13, 11, 0.93), rgba(9, 13, 11, 0.86));
+    border-right: 1px solid rgba(255, 255, 255, 0.06);
+  }
+  .brand {
+    position: absolute;
+    left: 28px; top: 27px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .brand img { width: 28px; height: 28px; border-radius: 7px; object-fit: cover; filter: brightness(1.25); }
+  .brand b { font-weight: 800; color: #fff; }
+  .brand span { font-size: 16px; font-weight: 500; color: #dbe5de; letter-spacing: -0.01em; }
+  .steps { position: absolute; left: 30px; top: 160px; display: flex; flex-direction: column; gap: 0; }
+  .step { display: flex; align-items: center; gap: 13px; height: 36px; }
+  .step .dot { width: 8px; height: 8px; border-radius: 50%; background: #2e3a34; margin-left: 4px; flex: none; }
+  .step span { font-size: 13.5px; font-weight: 400; color: #7c8f83; }
+  .step.done .dot { background: #3cdf65; }
+  .step.done span { color: #c9ebd3; }
+  .step.active .dot { width: 9px; height: 9px; margin-left: 3px; background: #3cdf65; box-shadow: 0 0 0 4px rgba(60, 223, 101, 0.18); }
+  .step.active span { color: #ffffff; font-weight: 600; }
+  .side-foot { position: absolute; left: 30px; bottom: 26px; font-size: 10.5px; letter-spacing: 0.14em; color: #5d6f63; font-weight: 500; }
+  .main { position: absolute; left: 304px; top: 0; right: 40px; bottom: 0; }
+  h1 { margin: 0; position: absolute; left: 0; font-size: 30px; font-weight: 800; letter-spacing: -0.025em; line-height: 1.1; color: #ffffff; }
+  .sub { margin: 0; position: absolute; left: 0; font-size: 13.5px; line-height: 1.55; color: #b9c8be; }
+  .btn { position: absolute; display: flex; align-items: center; justify-content: center; border-radius: 10px; font-size: 13.5px; font-weight: 700; letter-spacing: 0.01em; }
+  .btn.primary { left: 396px; top: 470px; width: 108px; height: 38px; background: linear-gradient(180deg, #48e56f, #32cf5b); color: #04130a; box-shadow: 0 10px 24px -12px rgba(60, 223, 101, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.3); }
+  .btn.dark { left: 396px; top: 470px; width: 108px; height: 38px; background: #141d18; border: 1px solid #2a3a31; color: #e9f1eb; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05); }
+  .back { position: absolute; left: 0; top: 470px; height: 38px; display: flex; align-items: center; gap: 7px; color: #aebfb4; font-size: 13.5px; font-weight: 500; }
+  .back i { font-style: normal; font-size: 15px; line-height: 1; }
+  .card { position: absolute; left: 0; width: 456px; border-radius: 12px; background: rgba(18, 26, 22, 0.86); border: 1px solid rgba(255, 255, 255, 0.08); display: flex; align-items: center; justify-content: space-between; padding: 0 18px; }
+  .card span { font-size: 13.5px; font-weight: 600; color: #eaf5ed; }
+  .card svg { color: #3cdf65; }
+  .check-label { position: absolute; left: 28px; height: 18px; line-height: 18px; font-size: 12.5px; color: #c8d9cd; white-space: nowrap; }
+  .cap { position: absolute; left: 0; font-size: 9.5px; font-weight: 600; letter-spacing: 0.17em; color: #7c8f83; }
+  .field { position: absolute; left: 0; top: 184px; width: 380px; height: 42px; border-radius: 10px; background: #0c110f; border: 1px solid #1e2b2a; border-color: #1e2b24; }
+  .browse { position: absolute; left: 394px; top: 184px; width: 78px; height: 42px; border-radius: 10px; background: #141d18; border: 1px solid #2a3a31; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; color: #e9f1eb; }
+  .track { position: absolute; left: 0; top: 256px; width: 440px; height: 10px; border-radius: 5px; background: #18221c; }
+  .status-panel { position: absolute; left: 0; top: 278px; width: 440px; height: 40px; border-radius: 10px; background: #0b100d; border: 1px solid rgba(255, 255, 255, 0.07); }
+  .ring { position: absolute; left: 0; top: 156px; width: 54px; height: 54px; border-radius: 50%; border: 3px solid #3cdf65; background: rgba(15, 24, 19, 0.92); display: flex; align-items: center; justify-content: center; box-shadow: 0 0 34px -8px rgba(60, 223, 101, 0.55); }
+  .ring svg { color: #3cdf65; }
+  .launch { left: 0; top: 310px; width: 204px; height: 42px; }
+</style>
+</head>
+<body>
+
+<!-- Welcome -->
+<section class="page" id="welcome">
+  <div class="art"></div><div class="veil"></div>
+  <div class="sidebar">
+    <div class="brand"><img src="eagle-mark.png" alt="" /><span><b>FLX</b> Client</span></div>
+    <div class="steps">
+      <div class="step active"><i class="dot"></i><span>Welcome</span></div>
+      <div class="step"><i class="dot"></i><span>Terms &amp; Privacy</span></div>
+      <div class="step"><i class="dot"></i><span>Options</span></div>
+      <div class="step"><i class="dot"></i><span>Install</span></div>
+      <div class="step"><i class="dot"></i><span>Done</span></div>
+    </div>
+    <div class="side-foot">SETUP WIZARD</div>
+  </div>
+  <div class="main">
+    <h1 style="top:176px">Welcome to FLX CLIENT</h1>
+    <p class="sub" style="top:228px">This installs FLX CLIENT on your PC.<br />It only takes a minute.</p>
+    <div class="btn primary">Next</div>
+  </div>
+</section>
+
+<!-- Terms & Privacy -->
+<section class="page" id="terms">
+  <div class="art"></div><div class="veil"></div>
+  <div class="sidebar">
+    <div class="brand"><img src="eagle-mark.png" alt="" /><span><b>FLX</b> Client</span></div>
+    <div class="steps">
+      <div class="step done"><i class="dot"></i><span>Welcome</span></div>
+      <div class="step active"><i class="dot"></i><span>Terms &amp; Privacy</span></div>
+      <div class="step"><i class="dot"></i><span>Options</span></div>
+      <div class="step"><i class="dot"></i><span>Install</span></div>
+      <div class="step"><i class="dot"></i><span>Done</span></div>
+    </div>
+    <div class="side-foot">SETUP WIZARD</div>
+  </div>
+  <div class="main">
+    <h1 style="top:104px">Terms &amp; Privacy</h1>
+    <p class="sub" style="top:150px">Review our Terms of Service and Privacy Policy.<br />You must accept them to install FLX CLIENT.</p>
+    <div class="card" style="top:192px;height:50px"><span>Terms of Service</span>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg>
+    </div>
+    <div class="card" style="top:254px;height:50px"><span>Privacy Policy</span>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg>
+    </div>
+    <div class="check-label" style="top:340px">I have read and accept the Terms of Service and Privacy Policy</div>
+    <div class="back"><i>&#8592;</i> Back</div>
+    <div class="btn primary">Next</div>
+  </div>
+</section>
+
+<!-- Options -->
+<section class="page" id="options">
+  <div class="art"></div><div class="veil"></div>
+  <div class="sidebar">
+    <div class="brand"><img src="eagle-mark.png" alt="" /><span><b>FLX</b> Client</span></div>
+    <div class="steps">
+      <div class="step done"><i class="dot"></i><span>Welcome</span></div>
+      <div class="step done"><i class="dot"></i><span>Terms &amp; Privacy</span></div>
+      <div class="step active"><i class="dot"></i><span>Options</span></div>
+      <div class="step"><i class="dot"></i><span>Install</span></div>
+      <div class="step"><i class="dot"></i><span>Done</span></div>
+    </div>
+    <div class="side-foot">SETUP WIZARD</div>
+  </div>
+  <div class="main">
+    <h1 style="top:104px">Install options</h1>
+    <div class="cap" style="top:162px">INSTALL FOLDER</div>
+    <div class="field"></div>
+    <div class="browse">Browse</div>
+    <div class="check-label" style="top:252px">Create a Desktop shortcut</div>
+    <div class="check-label" style="top:292px">Create a Start Menu shortcut</div>
+    <div class="back"><i>&#8592;</i> Back</div>
+    <div class="btn primary">Install</div>
+  </div>
+</section>
+
+<!-- Installing -->
+<section class="page" id="install">
+  <div class="art"></div><div class="veil"></div>
+  <div class="sidebar">
+    <div class="brand"><img src="eagle-mark.png" alt="" /><span><b>FLX</b> Client</span></div>
+    <div class="steps">
+      <div class="step done"><i class="dot"></i><span>Welcome</span></div>
+      <div class="step done"><i class="dot"></i><span>Terms &amp; Privacy</span></div>
+      <div class="step done"><i class="dot"></i><span>Options</span></div>
+      <div class="step active"><i class="dot"></i><span>Install</span></div>
+      <div class="step"><i class="dot"></i><span>Done</span></div>
+    </div>
+    <div class="side-foot">SETUP WIZARD</div>
+  </div>
+  <div class="main">
+    <h1 style="top:176px">Installing FLX CLIENT</h1>
+    <p class="sub" style="top:222px">This can take a moment. Keep this window open.</p>
+    <div class="track"></div>
+    <div class="status-panel"></div>
+    <div class="btn dark">Cancel</div>
+  </div>
+</section>
+
+<!-- Done -->
+<section class="page" id="done">
+  <div class="art"></div><div class="veil"></div>
+  <div class="sidebar">
+    <div class="brand"><img src="eagle-mark.png" alt="" /><span><b>FLX</b> Client</span></div>
+    <div class="steps">
+      <div class="step done"><i class="dot"></i><span>Welcome</span></div>
+      <div class="step done"><i class="dot"></i><span>Terms &amp; Privacy</span></div>
+      <div class="step done"><i class="dot"></i><span>Options</span></div>
+      <div class="step done"><i class="dot"></i><span>Install</span></div>
+      <div class="step active"><i class="dot"></i><span>Done</span></div>
+    </div>
+    <div class="side-foot">SETUP WIZARD</div>
+  </div>
+  <div class="main">
+    <div class="ring">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
+    </div>
+    <h1 style="top:228px">All set!</h1>
+    <p class="sub" style="top:268px">FLX CLIENT is installed and ready.</p>
+    <div class="btn primary launch">Launch FLX CLIENT</div>
+    <div class="btn dark">Close</div>
+  </div>
+</section>
+
+</body>
+</html>
