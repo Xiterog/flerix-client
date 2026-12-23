@@ -12,8 +12,8 @@
 ; (Leaf-style dark green theme over blurred FLX CLIENT key art), so the look
 ; does not depend on native label colours or fonts. The page bitmap is pushed
 ; to the bottom of the z-order, and NSIS adds only what must be live on top:
-; invisible click targets, the checkbox bitmaps, the folder edit box, the
-; progress bar and the short status/error text lines.
+; real push buttons over the painted buttons, real check boxes, the folder
+; edit box, the progress bar and the short status/error text lines.
 ;
 ; Control positions below must match the coordinates in installer/pages.html.
 
@@ -88,10 +88,6 @@ UninstPage instfiles
 Var Dialog
 Var BgCtl
 Var BgHandle
-Var BmpA
-Var BmpB
-Var BmpC
-Var BmpD
 
 Var HFontBody
 Var HFontSmall
@@ -111,12 +107,9 @@ Var InstallDone
 Var GuiInstalled
 Var ForceRun
 
-Var ChkTermsOff
-Var ChkTermsOn
-Var ChkDesktopOff
-Var ChkDesktopOn
-Var ChkStartOff
-Var ChkStartOn
+Var ChkTerms
+Var ChkDesktop
+Var ChkStart
 Var TermsAccept
 Var DesktopShortcut
 Var StartMenuShortcut
@@ -139,13 +132,22 @@ Var StartMenuShortcut
   System::Call 'user32::SetWindowPos(p $BgCtl, p 1, i 0, i 0, i 0, i 0, i 0x13)'
 !macroend
 
-; Invisible click target over a button or row that is painted in the page art.
-!macro FlxHotspot X Y W H FUNC
-  nsDialogs::CreateControl STATIC ${ST_TOPLEFT} 0 ${X} ${Y} ${W} ${H} ""
+; Real push button placed over the button painted in the page art. A native
+; BUTTON control sends a normal click notification, so every button responds.
+!define WS_BTN "0x54010000"
+!macro FlxButton X Y W H LABEL FUNC
+  nsDialogs::CreateControl BUTTON ${WS_BTN} 0 ${X} ${Y} ${W} ${H} "${LABEL}"
   Pop $R8
-  SetCtlColors $R8 0xFFFFFF transparent
+  SendMessage $R8 ${WM_SETFONT} $HFontBody 1
   GetFunctionAddress $R9 ${FUNC}
   nsDialogs::OnClick $R8 $R9
+!macroend
+
+; Real check box without text (the label is in the page art). STATE is 1 or 0.
+!macro FlxCheck HANDLE X Y W H STATE
+  nsDialogs::CreateControl BUTTON 0x54010003 0 ${X} ${Y} ${W} ${H} ""
+  Pop ${HANDLE}
+  SendMessage ${HANDLE} 0x00F1 ${STATE} 0
 !macroend
 
 ; Live text line (status and error messages). Empty at creation; the text is
@@ -229,7 +231,7 @@ Function WelcomePage
   Call SizeWizard
 
   !insertmacro FlxPage "bg_welcome.bmp"
-  !insertmacro FlxHotspot 700 470 108 38 OnWelcomeNext
+  !insertmacro FlxButton 700 470 108 38 "Next" OnWelcomeNext
 
   nsDialogs::Show
   ${NSD_FreeBitmap} $BgHandle
@@ -255,35 +257,19 @@ Function TermsPage
 
   !insertmacro FlxPage "bg_terms.bmp"
 
-  !insertmacro FlxHotspot 304 192 456 50 OnOpenTerms
-  !insertmacro FlxHotspot 304 254 456 50 OnOpenPrivacy
-  !insertmacro FlxHotspot 298 334 470 30 OnTermsToggle
-  !insertmacro FlxHotspot 296 466 84 46 OnTermsBack
-  !insertmacro FlxHotspot 700 470 108 38 OnTermsNext
+  !insertmacro FlxButton 304 192 456 50 "Terms of Service" OnOpenTerms
+  !insertmacro FlxButton 304 254 456 50 "Privacy Policy" OnOpenPrivacy
+  !insertmacro FlxButton 304 470 84 38 "Back" OnTermsBack
+  !insertmacro FlxButton 700 470 108 38 "Next" OnTermsNext
 
-  StrCpy $BmpA 0
-  StrCpy $BmpB 0
-  ${NSD_CreateBitmap} 304 340 18 18 ""
-  Pop $ChkTermsOff
-  ${NSD_SetBitmap} $ChkTermsOff "$PLUGINSDIR\chk_off.bmp" $BmpA
-  ${NSD_CreateBitmap} 304 340 18 18 ""
-  Pop $ChkTermsOn
-  ${NSD_SetBitmap} $ChkTermsOn "$PLUGINSDIR\chk_on.bmp" $BmpB
-  ${If} $TermsAccept == 1
-    ShowWindow $ChkTermsOff ${SW_HIDE}
-  ${Else}
-    ShowWindow $ChkTermsOn ${SW_HIDE}
-  ${EndIf}
+  !insertmacro FlxCheck $ChkTerms 304 340 18 18 $TermsAccept
   GetFunctionAddress $R9 OnTermsToggle
-  nsDialogs::OnClick $ChkTermsOff $R9
-  nsDialogs::OnClick $ChkTermsOn $R9
+  nsDialogs::OnClick $ChkTerms $R9
 
   !insertmacro FlxLiveText $TermsError 304 380 480 16 $HFontSmall ${COL_ERROR} transparent
 
   nsDialogs::Show
   ${NSD_FreeBitmap} $BgHandle
-  ${NSD_FreeBitmap} $BmpA
-  ${NSD_FreeBitmap} $BmpB
 FunctionEnd
 
 ; Sets a live text line and repaints it (transparent labels keep old pixels).
@@ -325,15 +311,7 @@ FunctionEnd
 
 Function OnTermsToggle
   Pop $0
-  ${If} $TermsAccept == 1
-    StrCpy $TermsAccept 0
-    ShowWindow $ChkTermsOn ${SW_HIDE}
-    ShowWindow $ChkTermsOff ${SW_SHOW}
-  ${Else}
-    StrCpy $TermsAccept 1
-    ShowWindow $ChkTermsOff ${SW_HIDE}
-    ShowWindow $ChkTermsOn ${SW_SHOW}
-  ${EndIf}
+  ${NSD_GetState} $ChkTerms $TermsAccept
   Call ClearTermsError
 FunctionEnd
 
@@ -366,11 +344,9 @@ Function OptionsPage
 
   !insertmacro FlxPage "bg_options.bmp"
 
-  !insertmacro FlxHotspot 698 184 78 42 OnOptionsBrowse
-  !insertmacro FlxHotspot 298 246 470 30 OnDesktopToggle
-  !insertmacro FlxHotspot 298 286 470 30 OnStartToggle
-  !insertmacro FlxHotspot 296 466 84 46 OnOptionsBack
-  !insertmacro FlxHotspot 700 470 108 38 OnOptionsInstall
+  !insertmacro FlxButton 698 184 78 42 "Browse" OnOptionsBrowse
+  !insertmacro FlxButton 304 470 84 38 "Back" OnOptionsBack
+  !insertmacro FlxButton 700 470 108 38 "Install" OnOptionsInstall
 
   ; Borderless single-line edit inside the rounded field painted in the art.
   nsDialogs::CreateControl EDIT 0x50010080 0 318 193 352 24 "$InstallPath"
@@ -380,49 +356,18 @@ Function OptionsPage
   GetFunctionAddress $R9 OnPathChange
   nsDialogs::OnChange $PathEdit $R9
 
-  StrCpy $BmpA 0
-  StrCpy $BmpB 0
-  StrCpy $BmpC 0
-  StrCpy $BmpD 0
-  ${NSD_CreateBitmap} 304 252 18 18 ""
-  Pop $ChkDesktopOff
-  ${NSD_SetBitmap} $ChkDesktopOff "$PLUGINSDIR\chk_off.bmp" $BmpA
-  ${NSD_CreateBitmap} 304 252 18 18 ""
-  Pop $ChkDesktopOn
-  ${NSD_SetBitmap} $ChkDesktopOn "$PLUGINSDIR\chk_on.bmp" $BmpB
-  ${If} $DesktopShortcut == 1
-    ShowWindow $ChkDesktopOff ${SW_HIDE}
-  ${Else}
-    ShowWindow $ChkDesktopOn ${SW_HIDE}
-  ${EndIf}
+  !insertmacro FlxCheck $ChkDesktop 304 252 18 18 $DesktopShortcut
   GetFunctionAddress $R9 OnDesktopToggle
-  nsDialogs::OnClick $ChkDesktopOff $R9
-  nsDialogs::OnClick $ChkDesktopOn $R9
-
-  ${NSD_CreateBitmap} 304 292 18 18 ""
-  Pop $ChkStartOff
-  ${NSD_SetBitmap} $ChkStartOff "$PLUGINSDIR\chk_off.bmp" $BmpC
-  ${NSD_CreateBitmap} 304 292 18 18 ""
-  Pop $ChkStartOn
-  ${NSD_SetBitmap} $ChkStartOn "$PLUGINSDIR\chk_on.bmp" $BmpD
-  ${If} $StartMenuShortcut == 1
-    ShowWindow $ChkStartOff ${SW_HIDE}
-  ${Else}
-    ShowWindow $ChkStartOn ${SW_HIDE}
-  ${EndIf}
+  nsDialogs::OnClick $ChkDesktop $R9
+  !insertmacro FlxCheck $ChkStart 304 292 18 18 $StartMenuShortcut
   GetFunctionAddress $R9 OnStartToggle
-  nsDialogs::OnClick $ChkStartOff $R9
-  nsDialogs::OnClick $ChkStartOn $R9
+  nsDialogs::OnClick $ChkStart $R9
 
   !insertmacro FlxLiveText $PathError 304 326 470 18 $HFontSmall ${COL_ERROR} transparent
 
   ${NSD_SetFocus} $PathEdit
   nsDialogs::Show
   ${NSD_FreeBitmap} $BgHandle
-  ${NSD_FreeBitmap} $BmpA
-  ${NSD_FreeBitmap} $BmpB
-  ${NSD_FreeBitmap} $BmpC
-  ${NSD_FreeBitmap} $BmpD
 FunctionEnd
 
 Function ShowPathError
@@ -473,28 +418,12 @@ FunctionEnd
 
 Function OnDesktopToggle
   Pop $0
-  ${If} $DesktopShortcut == 1
-    StrCpy $DesktopShortcut 0
-    ShowWindow $ChkDesktopOn ${SW_HIDE}
-    ShowWindow $ChkDesktopOff ${SW_SHOW}
-  ${Else}
-    StrCpy $DesktopShortcut 1
-    ShowWindow $ChkDesktopOff ${SW_HIDE}
-    ShowWindow $ChkDesktopOn ${SW_SHOW}
-  ${EndIf}
+  ${NSD_GetState} $ChkDesktop $DesktopShortcut
 FunctionEnd
 
 Function OnStartToggle
   Pop $0
-  ${If} $StartMenuShortcut == 1
-    StrCpy $StartMenuShortcut 0
-    ShowWindow $ChkStartOn ${SW_HIDE}
-    ShowWindow $ChkStartOff ${SW_SHOW}
-  ${Else}
-    StrCpy $StartMenuShortcut 1
-    ShowWindow $ChkStartOff ${SW_HIDE}
-    ShowWindow $ChkStartOn ${SW_SHOW}
-  ${EndIf}
+  ${NSD_GetState} $ChkStart $StartMenuShortcut
 FunctionEnd
 
 ; ---------------------------------------------------------------------------
@@ -512,7 +441,7 @@ Function InstallPage
   Call SizeWizard
 
   !insertmacro FlxPage "bg_install.bmp"
-  !insertmacro FlxHotspot 700 470 108 38 OnInstallCancel
+  !insertmacro FlxButton 700 470 108 38 "Cancel" OnInstallCancel
 
   ; Native, unthemed progress bar so the green fill colour is respected.
   nsDialogs::CreateControl "msctls_progress32" 0x54000001 0 304 256 440 10 ""
@@ -625,8 +554,8 @@ Function DonePage
   Call SizeWizard
 
   !insertmacro FlxPage "bg_done.bmp"
-  !insertmacro FlxHotspot 304 310 204 42 OnDoneLaunch
-  !insertmacro FlxHotspot 700 470 108 38 OnDoneClose
+  !insertmacro FlxButton 304 310 204 42 "Launch FLX CLIENT" OnDoneLaunch
+  !insertmacro FlxButton 700 470 108 38 "Close" OnDoneClose
 
   nsDialogs::Show
   ${NSD_FreeBitmap} $BgHandle
@@ -714,8 +643,6 @@ Function .onInit
   File /oname=$PLUGINSDIR\bg_options.bmp "${UI_DIR}/bg_options.bmp"
   File /oname=$PLUGINSDIR\bg_install.bmp "${UI_DIR}/bg_install.bmp"
   File /oname=$PLUGINSDIR\bg_done.bmp "${UI_DIR}/bg_done.bmp"
-  File /oname=$PLUGINSDIR\chk_on.bmp "${UI_DIR}/chk_on.bmp"
-  File /oname=$PLUGINSDIR\chk_off.bmp "${UI_DIR}/chk_off.bmp"
 
   CreateFont $HFontBody "Segoe UI" 10 400
   CreateFont $HFontSmall "Segoe UI" 9 400
