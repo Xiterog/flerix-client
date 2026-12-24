@@ -126,13 +126,21 @@ Var StartMenuShortcut
 !define ST_TOPLEFT 0x54000100
 !define ST_VCENTER 0x54000300
 
-; Background page bitmap: created first, then sent to the bottom of the
-; z-order so every live control and click target stays above the artwork.
+; Background page bitmap. Windows puts every new child window at the bottom
+; of the z-order, so creating the art first puts it ABOVE later controls. The
+; art is therefore moved to the bottom with FlxBack after all live controls
+; exist, just before nsDialogs::Show. Otherwise the opaque art covers the
+; buttons and clicks land on the bitmap instead of the controls.
 !macro FlxPage FILE
   StrCpy $BgHandle 0
   ${NSD_CreateBitmap} 0 0 ${UI_W} ${UI_H} ""
   Pop $BgCtl
   ${NSD_SetBitmap} $BgCtl "$PLUGINSDIR\${FILE}" $BgHandle
+!macroend
+
+; Pushes the page art below every live control. Use after all controls for the
+; page are created and right before nsDialogs::Show.
+!macro FlxBack
   System::Call 'user32::SetWindowPos(p $BgCtl, p 1, i 0, i 0, i 0, i 0, i 0x13)'
 !macroend
 
@@ -236,6 +244,7 @@ Function WelcomePage
   !insertmacro FlxPage "bg_welcome.bmp"
   !insertmacro FlxButton 700 470 108 38 "Next" OnWelcomeNext
 
+  !insertmacro FlxBack
   nsDialogs::Show
   ${NSD_FreeBitmap} $BgHandle
 FunctionEnd
@@ -271,6 +280,7 @@ Function TermsPage
 
   !insertmacro FlxLiveText $TermsError 304 380 480 16 $HFontSmall ${COL_ERROR} transparent
 
+  !insertmacro FlxBack
   nsDialogs::Show
   ${NSD_FreeBitmap} $BgHandle
 FunctionEnd
@@ -369,6 +379,7 @@ Function OptionsPage
   !insertmacro FlxLiveText $PathError 304 326 470 18 $HFontSmall ${COL_ERROR} transparent
 
   ${NSD_SetFocus} $PathEdit
+  !insertmacro FlxBack
   nsDialogs::Show
   ${NSD_FreeBitmap} $BgHandle
 FunctionEnd
@@ -465,6 +476,7 @@ Function InstallPage
   !insertmacro FlxSetText $StatusLabel "Preparing..."
   ${NSD_CreateTimer} InstallTick 90
 
+  !insertmacro FlxBack
   nsDialogs::Show
   ${NSD_KillTimer} InstallTick
   ${NSD_FreeBitmap} $BgHandle
@@ -560,6 +572,7 @@ Function DonePage
   !insertmacro FlxButton 304 310 204 42 "Launch FLX CLIENT" OnDoneLaunch
   !insertmacro FlxButton 700 470 108 38 "Close" OnDoneClose
 
+  !insertmacro FlxBack
   nsDialogs::Show
   ${NSD_FreeBitmap} $BgHandle
 FunctionEnd
