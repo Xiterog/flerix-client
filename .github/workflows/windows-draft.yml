@@ -1,0 +1,67 @@
+name: Windows update draft
+on:
+  push:
+    tags: ['v*.*.*']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: windows-release-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 35
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - id: version
+        shell: pwsh
+        run: |
+          $v = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          if ($v -notmatch '^\d+\.\d+\.\d+$') { throw "Expected a stable version" }
+          if ($env:GITHUB_REF_TYPE -eq 'tag' -and $env:GITHUB_REF_NAME -cne "v$v") { throw "Tag mismatch" }
+          "version=$v" >> $env:GITHUB_OUTPUT
+      - run: npm ci
+      - run: npm run dist -- --publish never
+      - shell: pwsh
+        run: |
+          $name = "FLERIX-CLIENT-${{ steps.version.outputs.version }}-x64.exe"
+          $hash = [Convert]::ToBase64String([Convert]::FromHexString((Get-FileHash "release/$name" -Algorithm SHA512).Hash))
+          $meta = Get-Content release/latest.yml -Raw
+          if (!$meta.Contains("path: $name") -or !$meta.Contains("sha512: $hash")) { throw "Invalid updater metadata" }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-update
+          path: |
+            release/*.exe
+            release/*.blockmap
+            release/latest.yml
+          retention-days: 7
+  draft:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows-update
+          path: release
+      - name: Create unpublished release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          set -euo pipefail
+          if gh release view "v$VERSION" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release already exists. Skipping draft."
+            exit 0
+          fi
+          gh release create "v$VERSION" release/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --draft --title "FLERIX CLIENT $VERSION" --notes "Windows x64"
